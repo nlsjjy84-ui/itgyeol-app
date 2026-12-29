@@ -3,6 +3,8 @@
 // Game screens and mission details come in phase 2.
 
 const ui = {
+  "판을 깨면 이런 진짜 유물이 들어와요": "Clear the board and real artifacts like these come in",
+  "미리 보기": "Preview",
   "따": "Tta",
   "궁": "Gung",
   "장구가 「덩·궁·따·궁」 박을 쳐요. 불이 들어오는 칸을 봐요.": "The janggu plays 「Deong·Gung·Tta·Gung」. Watch the lit box.",

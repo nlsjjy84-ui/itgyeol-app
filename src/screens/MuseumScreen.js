@@ -9,7 +9,7 @@ import WhyBox from '../ui/WhyBox';
 import Vitrine from '../components/Vitrine';
 import { t } from '../i18n';
 import { usePieces, removeCraft, isClaimed } from '../utils/pieceStore';
-import { PIECE_BY_K, RARITY } from '../data/pieces';
+import { PIECE_BY_K, PIECES, RARITY } from '../data/pieces';
 import { HALLS, STORAGE, HALL_LEVEL, groupByHall, hallTotals, hallIdOf, hallPercent, hallLevel, clearsOf as clearsFrom } from '../data/halls';
 import { useJourney } from '../context/JourneyContext';
 import { MEANING, MOTIF } from '../data/pieceMeaning';
@@ -93,6 +93,12 @@ export default function MuseumScreen({ navigation, route }) {
   const lv = hall.id === 'storage' ? 0 : hallLevel(clearsOf(hall.id));
   const pct = hall.id === 'storage' ? null : hallPercent(clearsOf(hall.id));
   const open = hall.id === 'storage' ? mine.length > 0 : lv > 0 || mine.length > 0;
+  // 닫힌 전시실 미리 보기: 이 전시실 유물 중 귀한 것부터 3점
+  const preview = useMemo(() => {
+    if (open || !hall || hall.id === 'storage') return [];
+    const all = PIECES.filter((p) => hallIdOf(p.k) === hall.id).sort((a, b) => (b.rare || 0) - (a.rare || 0));
+    return all.slice(0, 3).map((p) => p.k);
+  }, [open, hall]);
   const tileW = width > 760 ? Math.floor((Math.min(width, 1100) - 32 - 6 * 8) / 7) : Math.floor((Math.min(width, 1100) - 32 - 3 * 8) / 4);
   const opened = HALLS.filter((h) => clearsOf(h.id) > 0 || (groups[h.id] || []).length > 0).length;
   const total = Math.round(HALLS.reduce((a, h) => a + hallPercent(clearsOf(h.id)), 0) / HALLS.length);
@@ -169,6 +175,17 @@ export default function MuseumScreen({ navigation, route }) {
         ) : (
           <View style={st.empty}>
             <Text style={st.closed}>{t('아직 문이 닫혀 있어요.')}</Text>
+            {/* 2026-12-29: 처음 온 사람에게 빈 방만 보이지 않게 — 이 전시실에 들어올 진짜 유물을 미리 보여 준다 */}
+            {preview.length ? (
+              <>
+                <Text style={st.peekT}>{t('판을 깨면 이런 진짜 유물이 들어와요')}</Text>
+                <View style={[st.grid, st.peek]} testID="museum-peek">
+                  {preview.map((k) => (
+                    <Vitrine key={k} p={PIECE_BY_K[k]} size={size - 26} line={t('미리 보기')} />
+                  ))}
+                </View>
+              </>
+            ) : null}
           </View>
         )}
 
@@ -221,6 +238,8 @@ export default function MuseumScreen({ navigation, route }) {
 }
 
 const st = StyleSheet.create({
+  peekT: { fontSize: 14, fontWeight: '700', color: '#8a7a6e', textAlign: 'center', marginTop: 10, marginBottom: 8 },
+  peek: { opacity: 0.6, justifyContent: 'center' },
   packBanner: { backgroundColor: '#20303c', borderRadius: 14, padding: 14, borderWidth: 2, borderColor: '#e0a43a' },
   packTitle: { color: '#f6e7c4', fontSize: 16, fontWeight: '700' },
   packDesc: { color: '#e8eef2', fontSize: 13, marginTop: 4, lineHeight: 19 },
