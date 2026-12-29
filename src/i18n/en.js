@@ -3,6 +3,15 @@
 // Game screens and mission details come in phase 2.
 
 const ui = {
+  "글자 배치": "Letter layout",
+  "가로": "Horizontal",
+  "세로 (옛 낙관)": "Vertical (classic seal)",
+  "도장 크기 (한 변)": "Seal size (one side)",
+  "추천": "recommended",
+  "{p0}글자라 {p1}cm를 추천해요. 글자가 많을수록 크게 해야 찍었을 때 또렷해요.": "With {p0} letters, we recommend {p1}cm. More letters need a bigger seal to print clearly.",
+  "방금 찍은 「{p0}」 그대로, 도장면 {p1}cm 도장으로 만들어요. 도장면은 거울 글자라 찍으면 바로 읽혀요. 인주 한 통이 함께 가요.": "Exactly the 「{p0}」 you just stamped, made into a seal with a {p1}cm face. The face is a mirror letter, so it reads correctly when stamped. Comes with a tin of red ink.",
+  "바로 쓰기 (한글 1~8글자, 예: 주영 · 크리스토퍼)": "Type it (1–8 Korean letters, e.g. 주영 · 크리스토퍼)",
+  "네 글자부터는 옛 낙관처럼 두 줄로 새겨요. 도장 크기(약 2×2cm)는 같아서 글자가 많을수록 작게 새겨져요.": "From 4 letters, we carve in two lines like old seals. The seal stays about 2×2cm, so more letters means smaller letters.",
   "바로 쓰기 (한글 1~3글자, 예: 주영)": "Type it (1–3 Korean letters, e.g. 주영)",
   "이름이나 좋아하는 글자": "Your name or a favorite letter",
   "도장 글자 바로 쓰기": "Type the seal letters",

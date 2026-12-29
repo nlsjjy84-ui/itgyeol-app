@@ -5,7 +5,7 @@ import SealButton from '../ui/SealButton';
 import { colors } from '../theme';
 import { play } from '../utils/sound';
 import { t as i18nT } from '../i18n';
-import { CHO, JUNG, JONG, compose, judgePrint, INK_ZONE, PRESS_ZONE, parseWord, wordOf, MAX_LETTERS } from '../utils/stamp';
+import { CHO, JUNG, JONG, compose, judgePrint, INK_ZONE, PRESS_ZONE, parseWord, wordOf, MAX_LETTERS, sealRows, SIZES_CM, suggestSize } from '../utils/stamp';
 import TakeHome from './TakeHome';
 import { useJourney } from '../context/JourneyContext';
 import { useNavigation } from '@react-navigation/native';
@@ -77,6 +77,32 @@ function Row({ items, value, onPick, wide }) {
   );
 }
 
+// 도장 글자 묶음: 가로(row)는 줄을 위→아래로, 세로(col)는 기둥을 오른쪽→왼쪽으로(옛 낙관 읽는 순서)
+const BOX = { 2: 110, 2.5: 126, 3: 142, 3.5: 156 }; // 화면 속 도장 크기(px) — 실제 크기가 커지면 화면에서도 크게
+function Glyphs({ groups, layout, box, style }) {
+  const inner = box * 0.8;
+  const most = Math.max(1, ...groups.map((g) => Array.from(g).length));
+  const k = Math.max(1, groups.length);
+  const size = Math.floor(layout === 'col' ? Math.min(inner / most / 1.12, inner / k) : Math.min(inner / most, inner / k / 1.15));
+  const lh = Math.round(size * (layout === 'col' ? 1.08 : 1.15));
+  if (layout === 'col') {
+    return (
+      <View style={{ flexDirection: 'row-reverse', alignItems: 'flex-start', gap: size * 0.08 }}>
+        {groups.map((g, i) => (
+          <View key={i} style={{ alignItems: 'center' }}>
+            {Array.from(g).map((c, j) => <Text key={j} style={[style, { fontSize: size, lineHeight: lh }]}>{c}</Text>)}
+          </View>
+        ))}
+      </View>
+    );
+  }
+  return (
+    <View style={{ alignItems: 'center' }}>
+      {groups.map((g, i) => <Text key={i} style={[style, { fontSize: size, lineHeight: lh }]}>{g}</Text>)}
+    </View>
+  );
+}
+
 export default function StampPlay({ onDone }) {
   const [step, setStep] = useState('carve'); // carve | ink | press | result
   // 2026-12-29 넓힘: 한글 11,172자 · 1~3글자 · 네모/동그라미 — 직접 써도 되고 자모를 골라도 된다
@@ -84,6 +110,8 @@ export default function StampPlay({ onDone }) {
   const [active, setActive] = useState(0); // 지금 고치는 글자
   const [typed, setTyped] = useState('한');
   const [shape, setShape] = useState('square'); // square | round
+  const [layout, setLayout] = useState('row'); // row(가로) | col(세로, 옛 낙관)
+  const [pickedSize, setPickedSize] = useState(null); // null이면 글자 수에 맞춘 추천 크기
   const [ink, setInk] = useState(0);
   const [result, setResult] = useState(null);
   const [ordering, setOrdering] = useState(false); // 「이 도장 그대로 굿즈로 받기」를 펼쳤는지
@@ -122,8 +150,11 @@ export default function StampPlay({ onDone }) {
     setTyped(wordOf(next));
   };
   const n = Array.from(glyph).length;
-  const sealSize = n === 1 ? 64 : n === 2 ? 40 : 28;
-  const printSize = n === 1 ? 58 : n === 2 ? 36 : 26;
+  const groups = sealRows(glyph);
+  const recSize = suggestSize(n);
+  const sizeCm = pickedSize || recSize;
+  const box = BOX[sizeCm] || 110;
+  const cm = String(sizeCm);
   const round = shape === 'round';
 
   const inkHold = useHold((x) => {
@@ -139,7 +170,7 @@ export default function StampPlay({ onDone }) {
     if (r.ok) {
       setOrdering(false);
       play('stamp');
-      onDone && onDone({ mistakes: mistakes.current, glyph, shape, clarity: r.clarity });
+      onDone && onDone({ mistakes: mistakes.current, glyph, shape, layout, sizeCm, clarity: r.clarity });
     } else {
       mistakes.current += 1;
       play('fail');
@@ -157,7 +188,7 @@ export default function StampPlay({ onDone }) {
 
   const why = result && result.why;
   // 주문 번호용 이름: 글자 + 이번에 찍힌 자국(우연 값) — 같은 자국이면 같은 주문으로 묶인다
-  const code = result && result.ok ? `stamp-${Array.from(glyph).map((c) => c.charCodeAt(0).toString(16)).join('')}-${shape}-${Math.floor(seed.current * 1e6)}` : null;
+  const code = result && result.ok ? `stamp-${Array.from(glyph).map((c) => c.charCodeAt(0).toString(16)).join('')}-${shape}-${layout}-${sizeCm}-${Math.floor(seed.current * 1e6)}` : null;
   const msg = !result ? '' : result.ok
     ? i18nT('세상에 하나뿐인 내 도장 자국이에요! 이 모양 그대로 낙관 도장 굿즈로 만들 수 있어요.')
     : why === 'faint' ? i18nT('먹이 모자라 흐리게 찍혔어요. 인주를 조금 더 오래 눌러 봐요.')
@@ -171,20 +202,22 @@ export default function StampPlay({ onDone }) {
       <View style={st.stage}>
         <View style={st.sealCol}>
           <Text style={st.cap}>{i18nT('내 도장 (거울 글자)')}</Text>
-          <View style={[st.seal, round && { borderRadius: 55 }, step === 'press' && { borderColor: SEAL }]}>
-            <Text style={[st.sealGlyph, { fontSize: sealSize, lineHeight: sealSize + 10, transform: [{ scaleX: -1 }] }]}>{glyph}</Text>
+          <View style={[st.seal, { width: box, height: box, borderRadius: round ? box / 2 : 22 }, step === 'press' && { borderColor: SEAL }]}>
+            <View style={{ transform: [{ scaleX: -1 }] }}>
+              <Glyphs groups={groups} layout={layout} box={box} style={st.sealGlyph} />
+            </View>
             {ink > 0 && step !== 'carve' ? <View style={[st.inked, { opacity: Math.min(0.55, ink * 0.5) }]} /> : null}
           </View>
         </View>
         <View style={st.sealCol}>
           <Text style={st.cap}>{i18nT('종이에 찍힌 모양')}</Text>
-          <View style={st.paper}>
+          <View style={[st.paper, { width: box + 10, height: box + 10 }]}>
             {result ? (
-              <View style={[st.print, round && { borderRadius: 48 }, {
+              <View style={[st.print, { width: box - 14, height: box - 14, borderRadius: round ? (box - 14) / 2 : 16 }, {
                 opacity: Math.max(0.25, Math.min(1, 0.35 + result.clarity * 0.65)),
                 transform: [{ rotate: `${(seed.current - 0.5) * 8}deg` }, { scale: result.why === 'smudge' || result.why === 'blot' ? 1.06 : 1 }],
               }]}>
-                <Text style={[st.printGlyph, { fontSize: printSize, lineHeight: printSize + 10 }, (why === 'blot' || why === 'smudge') && st.blur]}>{glyph}</Text>
+                <Glyphs groups={groups} layout={layout} box={box - 14} style={[st.printGlyph, (why === 'blot' || why === 'smudge') && st.blur]} />
                 {specks.map((p, i) => (
                   <View key={i} style={{ position: 'absolute', left: `${p.x}%`, top: `${p.y}%`, width: p.r, height: p.r, borderRadius: p.r, backgroundColor: '#fffaf2' }} />
                 ))}
@@ -199,11 +232,11 @@ export default function StampPlay({ onDone }) {
       {step === 'carve' ? (
         <>
           <Text style={st.stepT}>{i18nT('① 도장에 새길 내 글자를 지어요')}</Text>
-          <Text style={st.lab}>{i18nT('바로 쓰기 (한글 1~3글자, 예: 주영)')}</Text>
+          <Text style={st.lab}>{i18nT('바로 쓰기 (한글 1~8글자, 예: 주영 · 크리스토퍼)')}</Text>
           <TextInput
             value={typed}
             onChangeText={onType}
-            maxLength={12}
+            maxLength={30}
             placeholder={i18nT('이름이나 좋아하는 글자')}
             placeholderTextColor={colors.muted}
             style={st.input}
@@ -243,6 +276,23 @@ export default function StampPlay({ onDone }) {
               </Pressable>
             ))}
           </View>
+          <Text style={st.lab}>{i18nT('글자 배치')}</Text>
+          <View style={st.row}>
+            {[['row', i18nT('가로')], ['col', i18nT('세로 (옛 낙관)')]].map(([id, label]) => (
+              <Pressable key={id} onPress={() => { play('tap'); setLayout(id); }} style={[st.shapeBtn, layout === id && st.jamoOn]}>
+                <Text style={[st.jamoTxt, { fontSize: 15 }, layout === id && { color: '#fff' }]}>{label}</Text>
+              </Pressable>
+            ))}
+          </View>
+          <Text style={st.lab}>{i18nT('도장 크기 (한 변)')}</Text>
+          <View style={st.row}>
+            {SIZES_CM.map((c) => (
+              <Pressable key={c} onPress={() => { play('tap'); setPickedSize(c); }} style={[st.shapeBtn, sizeCm === c && st.jamoOn]}>
+                <Text style={[st.jamoTxt, { fontSize: 15 }, sizeCm === c && { color: '#fff' }]}>{`${c}cm`}{c === recSize ? ` · ${i18nT('추천')}` : ''}</Text>
+              </Pressable>
+            ))}
+          </View>
+          <Text style={st.note}>{i18nT('{p0}글자라 {p1}cm를 추천해요. 글자가 많을수록 크게 해야 찍었을 때 또렷해요.', { p0: n, p1: String(recSize) })}</Text>
           <Text style={st.note}>{i18nT('도장에는 거울에 비친 모양으로 새겨요. 찍으면 바로 읽혀요.')}</Text>
           <SealButton label={i18nT('「{p0}」 새기기', { p0: glyph })} onPress={() => { play('clankWood'); setStep('ink'); }} />
         </>
@@ -279,9 +329,9 @@ export default function StampPlay({ onDone }) {
                   shapeLabel={round ? i18nT('「{p0}」 동그란 낙관 도장', { p0: glyph }) : i18nT('「{p0}」 낙관 도장', { p0: glyph })}
                   product="stamp"
                   printable
-                  desc={{ stamp: i18nT('방금 찍은 「{p0}」 그대로, 약 2×2×4cm 도장으로 만들어요. 도장면은 거울 글자라 찍으면 바로 읽혀요. 인주 한 통이 함께 가요.', { p0: glyph }) }}
+                  desc={{ stamp: i18nT('방금 찍은 「{p0}」 그대로, 도장면 {p1}cm 도장으로 만들어요. 도장면은 거울 글자라 찍으면 바로 읽혀요. 인주 한 통이 함께 가요.', { p0: glyph, p1: cm }) }}
                   entry={(exhibit || []).find((e) => e.code === code) || null}
-                  onExhibit={(patch) => setExhibit && setExhibit(code, patch ? { ...patch, glyph, shape } : null)}
+                  onExhibit={(patch) => setExhibit && setExhibit(code, patch ? { ...patch, glyph, shape, layout, sizeCm } : null)}
                   onHall={() => navigation && navigation.navigate('Exhibit')}
                 />
               </View>

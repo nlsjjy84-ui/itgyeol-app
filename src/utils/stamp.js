@@ -9,7 +9,9 @@ export const JUNG = [['ㅏ', 0], ['ㅑ', 2], ['ㅓ', 4], ['ㅕ', 6], ['ㅗ', 8],
 export const JONG = [['없음', 0], ['ㄱ', 1], ['ㄴ', 4], ['ㄷ', 7], ['ㄹ', 8], ['ㅁ', 16], ['ㅂ', 17], ['ㅅ', 19], ['ㅇ', 21], ['ㅈ', 22], ['ㅊ', 23], ['ㅋ', 24], ['ㅌ', 25], ['ㅍ', 26], ['ㅎ', 27],
   ['ㄲ', 2], ['ㅆ', 20], ['ㄳ', 3], ['ㄵ', 5], ['ㄶ', 6], ['ㄺ', 9], ['ㄻ', 10], ['ㄼ', 11], ['ㄽ', 12], ['ㄾ', 13], ['ㄿ', 14], ['ㅀ', 15], ['ㅄ', 18]];
 
-export const MAX_LETTERS = 3; // 도장 한 면(약 2×2cm)에 읽히게 새길 수 있는 글자 수
+// 2026-12-29 넓힘(3→8): 외국인 이름은 한글로 써도 「크리스토퍼」「알렉산드라」처럼 길다.
+// 넷부터는 옛 낙관처럼 두 줄로 나눠 새긴다(sealRows).
+export const MAX_LETTERS = 8;
 export const SHAPES = ['square', 'round']; // 네모 · 동그라미
 
 // 초성·중성·종성 번호로 한 글자를 짓는다(범위를 벗어나면 null)
@@ -62,3 +64,25 @@ export function parseWord(text) {
 export function wordOf(letters) {
   return (letters || []).map((l) => compose(l.cho, l.jung, l.jong)).filter(Boolean).join('');
 }
+
+// 도장면에 새길 줄 나누기: 1~3자는 한 줄, 4자부터는 두 줄(윗줄이 같거나 한 자 더 많게)
+// 예) 「장주영」→['장주영'], 「크리스토퍼」→['크리스','토퍼']
+export function sealRows(word) {
+  const ch = Array.from(String(word || ''));
+  if (ch.length <= 3) return ch.length ? [ch.join('')] : [];
+  const top = Math.ceil(ch.length / 2);
+  return [ch.slice(0, top).join(''), ch.slice(top).join('')];
+}
+
+// 2026-12-29 크기·배치: 글자 수에 맞춰 추천하고, 사용자가 바꿀 수 있다
+export const SIZES_CM = [2, 2.5, 3, 3.5]; // 도장면 한 변(cm)
+export const LAYOUTS = ['row', 'col']; // 가로(왼쪽→오른쪽, 위→아래) · 세로(옛 낙관: 오른쪽 줄부터 위→아래)
+
+// 글자 수에 맞는 추천 크기: 1~2자 2cm · 3~4자 2.5cm · 5~6자 3cm · 7~8자 3.5cm
+export function suggestSize(n) {
+  if (!(n > 2)) return 2;
+  if (n <= 4) return 2.5;
+  if (n <= 6) return 3;
+  return 3.5;
+}
+

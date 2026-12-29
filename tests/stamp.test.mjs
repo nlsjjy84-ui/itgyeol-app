@@ -1,7 +1,7 @@
 // 「내 도장 만들어 찍기」 — 한글 조합과 찍힌 자국 판정
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { compose, judgePrint, CHO, JUNG, JONG, decompose, parseWord, wordOf, MAX_LETTERS } from '../src/utils/stamp.js';
+import { compose, judgePrint, CHO, JUNG, JONG, decompose, parseWord, wordOf, MAX_LETTERS, sealRows, suggestSize, SIZES_CM } from '../src/utils/stamp.js';
 
 test('한글 조합: 초성·중성·종성 번호로 바른 글자', () => {
   assert.equal(compose(0, 0, 0), '가');
@@ -38,11 +38,13 @@ test('나누기: 한글이 아니거나 두 글자 이상이면 null', () => {
   for (const x of ['a', '1', 'ㄱ', '한글', '', null, String.fromCharCode(0xd7a4), String.fromCharCode(0xabff)]) assert.equal(decompose(x), null, String(x));
   assert.deepEqual(decompose('한'), { cho: 18, jung: 0, jong: 4 });
 });
-test('직접 쓴 글: 한글만 남기고 최대 세 글자', () => {
-  assert.equal(MAX_LETTERS, 3);
+test('직접 쓴 글: 한글만 남기고 최대 여덟 글자(외국인 이름도 들어가게)', () => {
+  assert.equal(MAX_LETTERS, 8);
   assert.equal(wordOf(parseWord('장주영')), '장주영');
   assert.equal(wordOf(parseWord('A장 주!영abc')), '장주영');
-  assert.equal(wordOf(parseWord('대한민국')), '대한민');
+  assert.equal(wordOf(parseWord('크리스토퍼')), '크리스토퍼');
+  assert.equal(wordOf(parseWord('막시밀리안 알렉')), '막시밀리안알렉');
+  assert.equal(wordOf(parseWord('가나다라마바사아자차')), '가나다라마바사아');
   assert.equal(parseWord('hello').length, 0);
   assert.equal(wordOf([]), '');
 });
@@ -71,4 +73,19 @@ test('찍기 판정: 경계와 허용치', () => {
   assert.equal(judgePrint(0.38, 0.7).ok, false);
   assert.equal(judgePrint(NaN, 0.7).ok, false);
   assert.equal(judgePrint(0.6, undefined).ok, false);
+});
+
+test('도장면 줄 나누기: 세 자까지 한 줄, 넷부터 두 줄(글자 빠짐 없이)', () => {
+  assert.deepEqual(sealRows(''), []);
+  assert.deepEqual(sealRows('한'), ['한']);
+  assert.deepEqual(sealRows('장주영'), ['장주영']);
+  assert.deepEqual(sealRows('대한민국'), ['대한', '민국']);
+  assert.deepEqual(sealRows('크리스토퍼'), ['크리스', '토퍼']);
+  assert.deepEqual(sealRows('가나다라마바사아'), ['가나다라', '마바사아']);
+  for (const w of ['크리스토퍼', '가나다라마바사', '알렉산드라']) assert.equal(sealRows(w).join(''), w);
+});
+
+test('추천 크기: 글자가 많을수록 크게, 고를 수 있는 크기 안에서', () => {
+  assert.deepEqual([1, 2, 3, 4, 5, 6, 7, 8].map(suggestSize), [2, 2, 2.5, 2.5, 3, 3, 3.5, 3.5]);
+  for (let n = 1; n <= 8; n += 1) assert.ok(SIZES_CM.includes(suggestSize(n)));
 });
