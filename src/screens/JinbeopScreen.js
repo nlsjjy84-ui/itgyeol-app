@@ -8,6 +8,7 @@ import { FORMATIONS, ohangByKey, JINBEOP_INTRO } from '../data/formations';
 import OhangPicker from '../components/OhangPicker';
 import EuljaFlowGame from '../components/jinbeop/EuljaFlowGame';
 import GosariVaultGame from '../components/jinbeop/GosariVaultGame';
+import JangdanMarchGame from '../components/jinbeop/JangdanMarchGame';
 import PieceMoveGame from '../components/jinbeop/PieceMoveGame';
 import PuzzleFitGame from '../components/jinbeop/PuzzleFitGame';
 import DrawShapeGame from '../components/jinbeop/DrawShapeGame';
@@ -284,6 +285,20 @@ export default function JinbeopScreen({ navigation }) {
                       key={mechanicKey}
                       peopleCount={formation.positions.length}
                       targetPositions={formation.positions}
+                      color={ohang.color}
+                      streak={streak}
+                      onSuccess={completeSuccessSpecial}
+                      onFail={failSpecial}
+                    />
+                    {completionEffect}
+                  </View>
+                );
+              case 'jangdanMarch':
+                return (
+                  <View style={styles.specialArea}>
+                    <JangdanMarchGame
+                      key={mechanicKey}
+                      positions={formation.positions}
                       color={ohang.color}
                       streak={streak}
                       onSuccess={completeSuccessSpecial}

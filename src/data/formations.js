@@ -199,7 +199,7 @@ export const FORMATIONS = [
     name: '원진(圓陣)',
     tag: '풍물',
     level: 'easy',
-    mechanic: 'pieceMove',
+    mechanic: 'jangdanMarch', // 2026-12-29 장단에 맞춰 대형 바꾸기
     description:
       '풍물(농악)에서 가장 기본이 되는 대형으로, 모두가 둥글게 둘러서서 중심을 향해 호흡을 맞추는 형태입니다. 나와 남이 하나의 원 안에서 이어져 있다는 공동체 의식을 담고 있습니다.',
     positions: circlePositions(8),
@@ -225,7 +225,7 @@ export const FORMATIONS = [
     name: '일자진(一字陣)',
     tag: '역사 진법',
     level: 'easy',
-    mechanic: 'puzzleFit',
+    mechanic: 'jangdanMarch', // 2026-12-29 장단에 맞춰 대형 바꾸기
     description:
       '한 일(一)자처럼 가로로 길게 늘어서는 가장 단순하면서도 기본이 되는 대형으로, 넓은 전선을 펼치거나 행렬을 이룰 때 사용되었습니다.',
     positions: linePositions(10),
@@ -275,7 +275,7 @@ export const FORMATIONS = [
     name: '방진(方陣)',
     tag: '역사 진법',
     level: 'hard',
-    mechanic: 'puzzleFit',
+    mechanic: 'jangdanMarch', // 2026-12-29 장단에 맞춰 대형 바꾸기
     description:
       '사각형 모양으로 사방을 빈틈없이 두르는 대형입니다. 어느 방향에서 공격이 와도 바로 대응할 수 있도록 짜인, 안정과 수비를 상징하는 진법입니다.',
     positions: squarePositions(12),
