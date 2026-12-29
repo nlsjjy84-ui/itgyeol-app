@@ -8,6 +8,7 @@ import { t } from '../i18n';
 import { MOVES } from '../data/talchum';
 import { judgeTap, scoreChart, passed, OK_RATIO } from '../utils/talchumLogic';
 import { useRaf } from './minigames/common';
+import { nearestErr, learnOffset, loadOffset, saveOffset } from '../utils/beatSync';
 
 // 탈춤 판 — 위에서 춤사위 카드가 내려오고, 카드가 장단 선에 닿는 박에 그 줄을 톡 누른다.
 // 처음 한 장단은 듣기(북 네 번). 카드는 두 박 동안 내려오므로 듣는 동안 첫 카드가 미리 보인다.
@@ -99,6 +100,8 @@ export default function TalchumDance({ stage, onDone, resetKey }) {
   byBeat.current = new Map(chart.map((n) => [n.beat, n]));
   const [phase, setPhase] = useState('ready'); // ready → count → dance → done
   const [beat, setBeat] = useState(-COUNT_IN);
+  const syncOffset = useRef(loadOffset()); // 이 기기의 소리 늦음(ms) — 진법 장단 놀이와 같은 값을 함께 쓴다
+  const syncSamples = useRef([]);
   const [pos, setPos] = useState(-COUNT_IN - 1); // 지금 몇 번째 박인지(소수) — 카드 위치
   const [pose, setPose] = useState('idle');
   const [flick, setFlick] = useState(null);
@@ -166,7 +169,16 @@ export default function TalchumDance({ stage, onDone, resetKey }) {
   // 줄을 누름 — 가운데(깨끼) 줄은 그 박의 카드가 '뛰어 돌기'면 돌기로 친다
   const dance = useCallback(
     (lane) => {
-      const tt = Date.now() - t0.current;
+      // 2026-12-29 박 맞추기: 블루투스 등으로 소리가 늦게 나오는 만큼(기기에 저장된 값) 빼고 판정하고, 누를 때마다 다시 배운다.
+      // 「장단 듣기」 네 박 동안 누른 것도 배움에 쓴다.
+      const raw = Date.now() - t0.current;
+      const learned = learnOffset(syncSamples.current, syncOffset.current, nearestErr(raw - syncOffset.current, stage.beatMs), stage.beatMs);
+      syncSamples.current = learned.samples;
+      if (learned.offset !== syncOffset.current) {
+        syncOffset.current = learned.offset;
+        saveOffset(learned.offset);
+      }
+      const tt = raw - syncOffset.current;
       const j = judgeTap(tt, stage.beatMs, total);
       const note = j.grade !== 'miss' ? byBeat.current.get(j.beat) : null;
       const move = lane === 'kkaekki' && note && note.move === 'turn' ? 'turn' : lane;

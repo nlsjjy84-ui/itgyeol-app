@@ -3,6 +3,14 @@
 // Game screens and mission details come in phase 2.
 
 const ui = {
+  "박 맞춤 끝! 이 기기는 소리가 {p0}초 늦게 나와서 그만큼 맞춰 드렸어요. 이제 진짜 시작!": "Beat check done! This device plays sound {p0}s late, so we adjusted for it. Now for real!",
+  "박 맞춤 끝! 이제 진짜 시작 — 다 같이 걸어요": "Beat check done! Now for real — march together",
+  "좋아요! 연습 박이에요 — 박 맞추는 중": "Nice! Practice beat — checking your timing",
+  "연습 박이에요. 불빛이 커질 때 눌러 봐요 — 박 맞추는 중": "Practice beat. Try tapping when the light grows — checking your timing",
+  "연습 네 박 · 박 맞추는 중": "4 practice beats · checking timing",
+  "진짜 장단": "The real rhythm",
+  "소리가 늦게 들리면 불빛이 커질 때 눌러요": "If the sound comes late, tap when the light grows",
+  "소리 늦음 {p0}초 맞춤": "Adjusted for {p0}s sound delay",
   "「{p0}」 낙관 도장": "「{p0}」 nakgwan seal",
   "방금 찍은 「{p0}」 그대로, 약 2×2×4cm 도장으로 만들어요. 도장면은 거울 글자라 찍으면 바로 읽혀요. 인주 한 통이 함께 가요.": "Exactly the 「{p0}」 you just stamped, made into a seal about 2×2×4cm. The face is a mirror letter, so it reads correctly when stamped. Comes with a tin of red ink.",
   "이 도장 그대로 굿즈로 받기": "Get this seal as a souvenir",
