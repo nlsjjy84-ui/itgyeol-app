@@ -46,8 +46,8 @@ function Hansam({ hx, hy, dir, flick }) {
   return (
     <Path
       d={`M${hx - 4} ${hy} Q${mx - 5} ${my} ${tx} ${ty} Q${mx + 5} ${my + 4} ${hx + 4} ${hy + 2} Z`}
-      fill="#fbf8f0"
-      stroke="#cfc6b2"
+      fill="#ffffff"
+      stroke="#f4c6d0"
       strokeWidth={1}
     />
   );
@@ -64,28 +64,28 @@ function Dancer({ pose, flick, size = 200 }) {
       <Ellipse cx={100} cy={200} rx={48} ry={6} fill="rgba(0,0,0,0.12)" />
       <G rotation={p.lean} origin="100, 150">
         {/* 다리 — 깨끼·돌기에서 한쪽 무릎을 든다 */}
-        <Path d={`M92 150 L${p.leg === 2 ? 74 : 88} ${p.leg ? 172 : 196}`} stroke="#f3eee3" strokeWidth={10} strokeLinecap="round" />
-        <Path d={`M108 150 L${p.leg === 1 ? 124 : 112} ${p.leg === 1 ? 176 : 196}`} stroke="#f3eee3" strokeWidth={10} strokeLinecap="round" />
+        <Path d={`M92 150 L${p.leg === 2 ? 74 : 88} ${p.leg ? 172 : 196}`} stroke="#fff8ef" strokeWidth={12} strokeLinecap="round" />
+        <Path d={`M108 150 L${p.leg === 1 ? 124 : 112} ${p.leg === 1 ? 176 : 196}`} stroke="#fff8ef" strokeWidth={12} strokeLinecap="round" />
         {/* 웃옷(더거리) */}
-        <Path d="M78 88 Q100 80 122 88 L128 152 Q100 160 72 152 Z" fill="#2c7a64" stroke="#1d4f41" strokeWidth={1.5} />
-        <Path d="M96 86 L100 152 L104 86" fill="#b8312a" opacity={0.9} />
+        <Path d="M76 90 Q100 78 124 90 Q134 124 128 152 Q100 164 72 152 Q66 124 76 90 Z" fill="#7cc9a8" stroke="#5aa98a" strokeWidth={2} />
+        <Path d="M95 86 Q100 120 100 154 Q100 120 105 86 Z" fill="#f08a9c" opacity={0.95} />
         {/* 팔 */}
-        <Path d={`M${sx - 18} ${sy} L${L.ex} ${L.ey} L${L.hx} ${L.hy}`} stroke="#2c7a64" strokeWidth={9} strokeLinecap="round" strokeLinejoin="round" fill="none" />
-        <Path d={`M${sx + 18} ${sy} L${R.ex} ${R.ey} L${R.hx} ${R.hy}`} stroke="#2c7a64" strokeWidth={9} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+        <Path d={`M${sx - 18} ${sy} L${L.ex} ${L.ey} L${L.hx} ${L.hy}`} stroke="#7cc9a8" strokeWidth={13} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+        <Path d={`M${sx + 18} ${sy} L${R.ex} ${R.ey} L${R.hx} ${R.hy}`} stroke="#7cc9a8" strokeWidth={13} strokeLinecap="round" strokeLinejoin="round" fill="none" />
         <Hansam hx={L.hx} hy={L.hy} dir={L.dir} flick={flick === 'left' || flick === 'kkaekki' || flick === 'turn'} />
         <Hansam hx={R.hx} hy={R.hy} dir={R.dir} flick={flick === 'right' || flick === 'kkaekki' || flick === 'turn'} />
         {/* 탈 — 붉은 바탕, 검은 눈썹, 흰 눈, 크게 벌린 입(특정 탈을 본뜨지 않은 단순한 모양) */}
-        <Ellipse cx={100} cy={58} rx={24} ry={29} fill="#b8312a" stroke="#6e1c17" strokeWidth={1.5} />
-        <Path d="M82 47 Q89 41 96 47" stroke="#1d1b19" strokeWidth={3.2} fill="none" strokeLinecap="round" />
-        <Path d="M104 47 Q111 41 118 47" stroke="#1d1b19" strokeWidth={3.2} fill="none" strokeLinecap="round" />
-        <Circle cx={90} cy={55} r={4.2} fill="#fbf8f0" />
-        <Circle cx={110} cy={55} r={4.2} fill="#fbf8f0" />
-        <Circle cx={90} cy={55} r={1.8} fill="#1d1b19" />
-        <Circle cx={110} cy={55} r={1.8} fill="#1d1b19" />
-        <Ellipse cx={100} cy={73} rx={8} ry={pose === 'idle' ? 3 : 5} fill="#3a0f0c" />
-        <Circle cx={84} cy={66} r={2.4} fill="#e3b23c" />
-        <Circle cx={116} cy={66} r={2.4} fill="#e3b23c" />
-        <Path d="M78 40 Q100 22 122 40" stroke="#1d1b19" strokeWidth={5} fill="none" strokeLinecap="round" />
+        <Ellipse cx={100} cy={56} rx={30} ry={30} fill="#f39a8a" stroke="#e07a6c" strokeWidth={2} />
+        <Path d="M83 44 Q89 40 95 44" stroke="#5b3a32" strokeWidth={3} fill="none" strokeLinecap="round" />
+        <Path d="M105 44 Q111 40 117 44" stroke="#5b3a32" strokeWidth={3} fill="none" strokeLinecap="round" />
+        <Circle cx={89} cy={54} r={6} fill="#fff" />
+        <Circle cx={111} cy={54} r={6} fill="#fff" />
+        <Circle cx={89.5} cy={55} r={3.4} fill="#3b2f2a" /><Circle cx={90.8} cy={53.6} r={1.1} fill="#fff" />
+        <Circle cx={111.5} cy={55} r={3.4} fill="#3b2f2a" /><Circle cx={112.8} cy={53.6} r={1.1} fill="#fff" />
+        <Path d={pose === 'idle' ? 'M92 68 Q100 75 108 68' : 'M91 67 Q100 80 109 67 Z'} stroke="#7a3a33" strokeWidth={2.6} fill={pose === 'idle' ? 'none' : '#b8505a'} strokeLinecap="round" />
+        <Ellipse cx={80} cy={65} rx={6} ry={4} fill="#ff6f91" opacity={0.45} />
+        <Ellipse cx={120} cy={65} rx={6} ry={4} fill="#ff6f91" opacity={0.45} />
+        <Path d="M74 38 Q100 14 126 38" stroke="#3b2f2a" strokeWidth={7} fill="none" strokeLinecap="round" />
       </G>
     </Svg>
   );

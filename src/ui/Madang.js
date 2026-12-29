@@ -22,7 +22,7 @@ function palette() {
   const dark = getThemeMode() === 'dark';
   return dark
     ? { sky1: '#141b22', sky2: '#1f2a33', sun: '#e9d9a8', sunO: 0.85, hill1: '#2c3a44', hill2: '#24313a', wall: '#2e2a26', roof: '#3b4650', earth1: '#3a3128', earth2: '#2d261f', grass: '#4f7a5c', pebble: '#57493b', line: colors.gold, cloud: '#9fb0b8', court1: '#3d342a', court2: '#2b241d', mat: '#5a4a35' }
-    : { sky1: '#f4ece0', sky2: '#fbf7ef', sun: colors.jeok, sunO: 0.78, hill1: '#c9d2cc', hill2: '#aebcb4', wall: '#e3d6bf', roof: '#5b646b', earth1: '#e6d3ad', earth2: '#d8c194', grass: '#7c9a6a', pebble: '#b9a27a', line: colors.accent, cloud: '#ffffff', court1: '#efe0c0', court2: '#dcc79c', mat: '#c4a676' };
+    : { sky1: '#fde9ee', sky2: '#fffaf3', sun: '#f7a6b6', sunO: 0.7, hill1: '#cfe8d6', hill2: '#b6dcc4', wall: '#f6e7d4', roof: '#8a9bb0', earth1: '#fbeed6', earth2: '#f5dfba', grass: '#9fd3a8', pebble: '#e8cfa5', line: colors.accent, cloud: '#ffffff', court1: '#fdf3e1', court2: '#f7e4c2', mat: '#ead2a8' } // 2026-12-29 파스텔 마당;
 }
 
 function Yard({ p, ground, seed, sun }) {

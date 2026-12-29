@@ -14,7 +14,8 @@ export default function WhyBox({ text, style, testID = 'why-box' }) {
 }
 
 const st = StyleSheet.create({
-  box: { backgroundColor: '#f3ede1', borderRadius: 12, padding: 12, borderLeftWidth: 4, borderLeftColor: '#8a6a3b', gap: 3 },
-  q: { fontSize: 12, fontWeight: '800', color: '#8a6a3b' },
-  a: { fontSize: 14, color: '#2a241c', lineHeight: 21 },
+  // 2026-12-29: 파스텔 꿀빛 말풍선
+  box: { backgroundColor: '#fff3d9', borderRadius: 20, padding: 14, borderLeftWidth: 0, gap: 3 },
+  q: { fontSize: 13, fontWeight: '800', color: '#c98a1c' },
+  a: { fontSize: 14, color: '#3b2f2a', lineHeight: 21 },
 });

@@ -4,16 +4,17 @@
 import { PIECES, PIECE_BY_K } from './pieces';
 import { SCENE_BIAS } from '../utils/pieceStore';
 
+// 2026-12-29: 전시실 색을 파스텔 톤(흰 글자가 읽히는 정도)으로
 export const HALLS = [
-  { id: 'jinbeop', scene: '진법', route: 'Jinbeop', name: '무기실', sub: '장수가 쓰던 칼·창·투구·북', color: '#b3322b', mark: '武' },
-  { id: 'print', scene: '훈민정음·인쇄', route: 'Print', name: '문방실', sub: '글을 짓고 찍던 도장·벼루·먹·연적', color: '#2b5f8e', mark: '文' },
-  { id: 'tbd', scene: '전래놀이', route: 'Play', name: '놀이실', sub: '옛사람이 놀던 흙 인형·주사위·놀잇감', color: '#3f7a52', mark: '戱' },
-  { id: 'hangul', scene: '한글 테트리스', route: 'Hangul', name: '기와·건축실', sub: '블록처럼 쌓아 집을 짓던 기와·막새·전돌', color: '#8a5a2b', mark: '瓦' },
-  { id: 'talchum', scene: '탈춤', route: 'Talchum', name: '장신구실', sub: '춤추는 사람이 쓰고 달던 탈·노리개·비녀', color: '#9a3b6b', mark: '飾' },
-  { id: 'dancheong', scene: '단청', route: 'Dancheong', name: '도자실', sub: '색과 무늬를 입힌 청자·백자·분청', color: '#2c7a7a', mark: '瓷' },
+  { id: 'jinbeop', scene: '진법', route: 'Jinbeop', name: '무기실', sub: '장수가 쓰던 칼·창·투구·북', color: '#e5637c', mark: '武' },
+  { id: 'print', scene: '훈민정음·인쇄', route: 'Print', name: '문방실', sub: '글을 짓고 찍던 도장·벼루·먹·연적', color: '#4fa3d1', mark: '文' },
+  { id: 'tbd', scene: '전래놀이', route: 'Play', name: '놀이실', sub: '옛사람이 놀던 흙 인형·주사위·놀잇감', color: '#5fb27a', mark: '戱' },
+  { id: 'hangul', scene: '한글 테트리스', route: 'Hangul', name: '기와·건축실', sub: '블록처럼 쌓아 집을 짓던 기와·막새·전돌', color: '#e0a03a', mark: '瓦' },
+  { id: 'talchum', scene: '탈춤', route: 'Talchum', name: '장신구실', sub: '춤추는 사람이 쓰고 달던 탈·노리개·비녀', color: '#b77fd6', mark: '飾' },
+  { id: 'dancheong', scene: '단청', route: 'Dancheong', name: '도자실', sub: '색과 무늬를 입힌 청자·백자·분청', color: '#3fb3a8', mark: '瓷' },
 ];
 // 어느 전시실에도 들지 않는 유물(오늘의 보따리·선물 등으로 받은 것)
-export const STORAGE = { id: 'storage', name: '수장고', sub: '아직 전시실을 정하지 않은 유물을 보관하는 곳', color: '#6b6357', mark: '藏' };
+export const STORAGE = { id: 'storage', name: '수장고', sub: '아직 전시실을 정하지 않은 유물을 보관하는 곳', color: '#a8978a', mark: '藏' };
 
 export const HALL_BY_ID = Object.fromEntries(HALLS.map((h) => [h.id, h]));
 export const HALL_BY_SCENE = Object.fromEntries(HALLS.map((h) => [h.scene, h]));

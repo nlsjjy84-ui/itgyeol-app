@@ -63,8 +63,10 @@ export default function Piece({ shape = 'seal', size = 40, label, color = colors
               width: size,
               height: size,
               backgroundColor: shape === 'tile' ? colors.paper : color,
-              borderColor: shape === 'tile' ? colors.ink : colors.accentDeep,
-              borderWidth: shape === 'tile' ? 2 : 1.5,
+              // 2026-12-29: 사탕 같은 말 — 흰 테두리 + 둥근 모서리
+              borderColor: shape === 'tile' ? colors.border : '#ffffff',
+              borderWidth: shape === 'tile' ? 2 : 2.5,
+              borderRadius: Math.round(size * 0.3),
               transform: [{ rotate: shape === 'seal' ? '-3deg' : '0deg' }],
             },
             selected && { borderColor: colors.hwang, borderWidth: 3 },
