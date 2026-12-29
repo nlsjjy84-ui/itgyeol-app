@@ -57,7 +57,7 @@ export const TASTE_GROUPS = [
       k('daegeum', '대금·피리·태평소', ['brush', 'pouch', 'sogo', 'ink']),
       k('gut', '굿·무가·씻김', ['sogo', 'pouch', 'bell', 'norigae']),
       k('sinawi', '시나위·즉흥 장단', ['sogo', 'dice', 'pouch', 'ring'], ['sangmo']),
-      k('jangdan', '장단·덩덕쿵', ['sogo', 'bell', 'dice', 'ring'], ['sangmo']),
+      k('jangdan', '장단·덩덕궁', ['sogo', 'bell', 'dice', 'ring'], ['sangmo']),
     ],
   },
   {
