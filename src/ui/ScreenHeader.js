@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, StyleSheet, Pressable } from 'react-native';
+import { View, StyleSheet, Pressable, ScrollView } from 'react-native';
 import Text from './Text';
 import { DancheongBand } from './Motifs';
 import { useNavigation } from '@react-navigation/native';
@@ -21,7 +21,8 @@ const SCENES = [
 function SceneSwitch({ current }) {
   const nav = useNavigation();
   return (
-    <View style={styles.switchRow}>
+    // 2026-12-29: 두 줄로 넘치지 않게 한 줄 가로 스크롤
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.switchScroll} contentContainerStyle={styles.switchRow}>
       {SCENES.map((s) => (
         <Pressable
           key={s.id}
@@ -35,7 +36,7 @@ function SceneSwitch({ current }) {
           <Text style={[styles.pillText, s.id === current && styles.pillTextOn]}>{t(s.label)}</Text>
         </Pressable>
       ))}
-    </View>
+    </ScrollView>
   );
 }
 
@@ -63,9 +64,12 @@ export default function ScreenHeader({ title, sub, onBack, right, scene }) {
         </View>
         {right || null}
       </View>
-      <View style={styles.band}>
-        <DancheongBand width={320} height={10} />
-      </View>
+      {/* 2026-12-29: 판 화면에서는 단청 띠를 빼서 놀이판이 더 위로 오게 */}
+      {scene ? null : (
+        <View style={styles.band}>
+          <DancheongBand width={320} height={10} />
+        </View>
+      )}
       {scene ? <SceneSwitch current={scene} /> : null}
     </View>
   );
@@ -83,10 +87,11 @@ const styles = StyleSheet.create({
     backgroundColor: colors.paper,
   },
   backText: { fontSize: 14, fontWeight: '700', color: colors.ink },
-  title: { fontSize: 32, color: colors.ink, lineHeight: 38 },
+  title: { fontSize: 28, color: colors.ink, lineHeight: 34 },
   sub: { fontSize: 12, color: colors.muted },
   band: { marginTop: 6, alignItems: 'center' },
-  switchRow: { flexDirection: 'row', gap: 6, justifyContent: 'center', marginTop: 8, flexWrap: 'wrap' },
+  switchScroll: { marginTop: 8, flexGrow: 0 },
+  switchRow: { flexDirection: 'row', gap: 6, paddingRight: 8 },
   pill: { paddingHorizontal: 12, paddingVertical: 5, borderRadius: 999, borderWidth: 1.2, borderColor: colors.border, backgroundColor: colors.paper },
   pillOn: { backgroundColor: colors.accent, borderColor: colors.accent },
   pillText: { fontSize: 12, fontWeight: '700', color: colors.ink },

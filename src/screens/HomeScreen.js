@@ -201,12 +201,7 @@ export default function HomeScreen({ navigation, route }) {
                   <Text style={[styles.cardEyebrow, { color: c.accent }]}>{t(c.eyebrow)}</Text>
                   <Text style={styles.cardTitle}>{t(c.title)}</Text>
                   <Text style={styles.cardDesc}>{t(c.desc)}</Text>
-                  {c.why ? (
-                    <Text style={styles.cardWhy}>
-                      <Text style={styles.cardWhyTag}>{t('왜 하나요')} · </Text>
-                      {t(c.why)}
-                    </Text>
-                  ) : null}
+                  {/* 2026-12-29: 카드 글 줄이기 — 「왜 하나요」 줄은 판 화면의 「? 왜 여기 있나요?」에서 본다 */}
                   {c.scene && SCENE_REASON[c.scene] ? (
                     <Text style={styles.cardWhy}>
                       <Text style={styles.cardWhyTag}>{t('받는 유물')} · </Text>

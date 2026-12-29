@@ -56,16 +56,11 @@ export function MissionCard({ info, onStart, onStartFree, startLabel }) {
   }, []);
   return (
     <Frame style={styles.card}>
-      {/* 2026-12-29: 그림이 화면 폭을 다 차지해 「시작하기」가 한참 아래로 밀렸다 — 그림 폭을 줄이고, 시작 버튼을 미션 바로 아래로 올린다 */}
-      {info.scene ? <StoryScene scene={info.scene} lines={info.lines} style={{ marginBottom: 12, width: '100%', maxWidth: 520, alignSelf: 'center' }} /> : null}
+      {/* 2026-12-29: 휴대폰에서 「시작하기」가 첫 화면에 보이게 — 제목·미션·시작 버튼을 맨 위로, 이야기 그림·대사는 그 아래로 */}
       <Text style={styles.kicker}>{i18nT(info.kicker)}</Text>
       <Text brush style={styles.title}>
         {i18nT(info.title)}
       </Text>
-      <View style={styles.cloud}>
-        <CloudBand width={200} color={colors.accent} />
-      </View>
-      {info.story ? <Text style={styles.story}>{i18nT(info.story)}</Text> : null}
       <View style={styles.missionBox}>
         <Text style={styles.missionLabel}>{t('이번 미션')}</Text>
         <Text style={styles.mission}>{i18nT(info.mission)}</Text>
@@ -76,6 +71,8 @@ export function MissionCard({ info, onStart, onStartFree, startLabel }) {
           <Text style={styles.freeText}>{t('시간 제한 없이 천천히 해볼래요')}</Text>
         </Pressable>
       </View>
+      {info.scene ? <StoryScene scene={info.scene} lines={info.lines} style={{ marginTop: 14, marginBottom: 8, width: '100%', maxWidth: 520, alignSelf: 'center' }} /> : null}
+      {info.story ? <Text style={styles.story}>{i18nT(info.story)}</Text> : null}
       {/* 시범: 손가락 그림이 직접 해 보이고, 지금 하는 줄이 아래 설명에서 밝아진다 */}
       {info.demo ? <HowToDemo demo={info.demo} steps={info.steps} /> : null}
       {info.example ? (
