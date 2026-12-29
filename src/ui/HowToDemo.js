@@ -87,9 +87,9 @@ const KINDS = {
       node: (
         <G>
           {o.match ? <Line x1={A[0]} y1={A[1]} x2={mix(A[0], B[0], seg(t, 1.6, 2.1))} y2={B[1]} stroke={colors.accent} strokeWidth={2.5} /> : null}
-          <Circle cx={pa[0]} cy={pa[1]} r={20} fill={hiA ? colors.accentSoft : colors.paper} stroke={hiA ? colors.accent : ink} strokeWidth={2} />
+          <Circle cx={pa[0]} cy={pa[1]} r={21} fill={colors.pink || colors.accentSoft} stroke={hiA ? colors.green : '#fff'} strokeWidth={hiA ? 3.5 : 2.5} />
           <Lbl x={pa[0]} y={pa[1] + 5} s={o.a || '3'} size={15} bold />
-          <Circle cx={pb[0]} cy={pb[1]} r={20} fill={hiB ? colors.accentSoft : colors.paper} stroke={hiB ? colors.accent : ink} strokeWidth={2} />
+          <Circle cx={pb[0]} cy={pb[1]} r={21} fill={colors.sky || colors.paper} stroke={hiB ? colors.green : '#fff'} strokeWidth={hiB ? 3.5 : 2.5} />
           <Lbl x={pb[0]} y={pb[1] + 5} s={o.match ? i18nT(o.b) : o.b || '1'} size={o.match ? 10 : 15} bold />
           <Check x={160} y={130} show={t > 2.3} />
         </G>

@@ -1,3 +1,4 @@
+import { FacePiece } from '../../ui/Piece';
 import React, { useEffect, useRef, useState } from 'react';
 import { useAutoStart } from '../../ui/Mission';
 import { View, StyleSheet, Pressable } from 'react-native';
@@ -136,15 +137,11 @@ export default function PieceMoveGame({ positions, color, streak = 0, onSuccess,
             onPress={() => tapSlot(slotIndex)}
             style={[
               styles.slot,
-              {
-                left: `${p.x * 100}%`,
-                top: `${p.y * 100}%`,
-                borderColor: selectedSlot === slotIndex ? colors.green : color,
-                borderWidth: selectedSlot === slotIndex ? 4 : 2.5,
-              },
+              { left: `${p.x * 100}%`, top: `${p.y * 100}%`, backgroundColor: 'transparent' },
             ]}
           >
-            <Text style={styles.slotText}>{assignment[slotIndex] + 1}</Text>
+            {/* 2026-12-29: 번호 동그라미 대신 풍이·결이 얼굴 말 */}
+            <FacePiece size={SLOT_SIZE} label={assignment[slotIndex] + 1} ring={color} selected={selectedSlot === slotIndex} />
           </Pressable>
         ))}
         {flash === 'success' && <Text style={styles.flashHit}>{i18nT('원진 완성! 모두 제자리를 찾았어요')}</Text>}
@@ -158,7 +155,7 @@ export default function PieceMoveGame({ positions, color, streak = 0, onSuccess,
   );
 }
 
-const SLOT_SIZE = 44;
+const SLOT_SIZE = 50;
 
 const styles = StyleSheet.create({
   wrap: { alignItems: 'center', width: '100%', flex: 1, justifyContent: 'flex-start', paddingTop: 6 },

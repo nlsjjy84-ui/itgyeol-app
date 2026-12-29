@@ -94,7 +94,7 @@ export default function Dot({
     <GestureDetector gesture={pan}>
       <Animated.View style={[styles.dot, style]}>
         <Piece
-          shape="seal"
+          shape={label === undefined || /^\d+$/.test(String(label)) ? 'face' : 'seal'}
           size={SIZE}
           label={label !== undefined ? label : id + 1}
           color={tintColor || colors.accent}

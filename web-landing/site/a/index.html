@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>잇결 — 밤의 전시실 · 놀면, 진짜 유물이 내 박물관에 들어옵니다</title>
+<title>잇결 — 놀이 박물관 · 놀면, 진짜 유물이 내 박물관에 들어옵니다</title>
 <meta name="description" content="전통 놀이 여섯 판을 깨면 실제 박물관 유물 2,903점 가운데 하나를 받고, 그 유물에 담긴 뜻을 읽고, 오늘 쓰는 물건으로 다시 만드는 앱.">
 <meta name="theme-color" content="#0d0c0a">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@400;700;800&family=Noto+Sans+KR:wght@300;400;500;700&family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#0d0c0a;--ink:#efe7da;--dim:#a79c8c;--gold:#d6aa5c;--red:#c4553f;--line:rgba(239,231,218,.14)}
 *{box-sizing:border-box}
@@ -226,6 +226,17 @@ footer a{color:var(--dim)}
 /*/morep*/
 html:lang(zh) body,html:lang(ja) body,html:lang(zh) *,html:lang(ja) *{word-break:normal;line-break:strict}
 @media (max-width:640px){.top{flex-wrap:wrap;row-gap:8px}.top .langs{order:3;width:100%;margin:0;gap:14px}.top .langs a{font-size:12px}}
+
+/* 2026-12-29 「한지 파스텔 + 복주머니 팝」 — 앱과 같은 밝고 둥근 모양(아이·여성·외국인 대상) */
+:root{--bg:#fbf6ee;--ink:#3b2f2a;--dim:#8a7a6e;--gold:#e5637c;--red:#e5637c;--line:rgba(59,47,42,.12)}
+body{font-family:'Gowun Dodum','Noto Sans KR',sans-serif;background:radial-gradient(circle at 12% 8%,#fde6eb 0 220px,transparent 221px),radial-gradient(circle at 92% 22%,#cfe8f5 0 300px,transparent 301px),radial-gradient(circle at 80% 85%,#fde7b0 0 240px,transparent 241px),var(--bg)}
+.serif,.top b,h1,h2,h3,.label b,.stepnum,.step h3{font-family:'Jua','Gowun Dodum',sans-serif!important;font-weight:400!important;letter-spacing:0!important}
+.stepnum{color:rgba(229,99,124,.18)!important}
+.spot,.lstick::before,.vit::before{background:radial-gradient(closest-side,rgba(253,230,235,.9),transparent 70%)!important}
+.vit .plinth,.bstage .brelic .plinth{background:linear-gradient(#fff,#f1e6da)!important;border-radius:14px!important;box-shadow:0 8px 20px rgba(120,80,50,.12)}
+.mini .bk,.morep .orig{background:radial-gradient(closest-side,rgba(229,99,124,.10),transparent)!important}
+.btn,a.btn{border-radius:999px!important;font-family:'Jua',sans-serif!important;color:#fff!important}
+.btn:hover{box-shadow:0 14px 30px rgba(229,99,124,.28)!important}
 </style>
 </head>
 <body>
@@ -235,7 +246,7 @@ html:lang(zh) body,html:lang(ja) body,html:lang(zh) *,html:lang(ja) *{word-break
   <div class="stick">
     <div class="spot"></div>
     <div class="txt">
-      <div class="eyebrow">밤의 전시실 · 잇결</div>
+      <div class="eyebrow">놀이 박물관 · 잇결</div>
       <h1>놀면,<br>진짜 유물이<br>내 박물관에 들어옵니다</h1>
       <p class="lead">전통 놀이 여섯 판을 깨면 실제 박물관 유물을 받습니다. 그 유물에 담긴 뜻을 읽고, 오늘 쓰는 물건으로 다시 만듭니다.</p>
       <a class="btn" href="https://nlsjjy84-ui.github.io/itgyeol-app/">지금 놀아 보기 →</a>
