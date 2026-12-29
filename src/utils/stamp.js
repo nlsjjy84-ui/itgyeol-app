@@ -92,18 +92,12 @@ export function suggestSize(n) {
 // round 둥근 글씨(잇결 기본) · myeongjo 명조 · song 옛 활자(송명) · brush 붓글씨 · gothic 굵은 고딕
 export const STAMP_FONTS = ['round', 'myeongjo', 'song', 'brush', 'gothic'];
 
-// 홀수 글자 채우기 — 「첫 글자 길게」: 도장집 관행 「성씨를 길게(가로·세로) 새기고 이름을 옆에」(세 글자 이름).
-// 5·7자는 같은 방법을 넓혀 적용: 첫 글자 하나가 한 줄을 다 차지하고, 나머지를 두 줄로 나눈다.
-// 돌려주는 값: { long: 첫 글자, rest: [줄, 줄...], span: 첫 글자가 늘어나는 칸 수 }
-export function canLongFirst(n) {
+// 「인(印)」 붙이기 — 도장 관행: 세 글자 이름 + 인 = 네 글자([아무개인]),
+// 전자도장도 5·7글자는 「인」을 붙여 6·8글자로 칸을 맞춘다. 홀수(3·5·7자)일 때만 고를 수 있다.
+export function canAddIn(n) {
   return n === 3 || n === 5 || n === 7;
 }
-export function longLayout(word) {
-  const ch = Array.from(String(word || ''));
-  if (!canLongFirst(ch.length)) return null;
-  const rest = ch.slice(1);
-  const per = rest.length <= 2 ? rest.length : Math.ceil(rest.length / 2); // 3자→1줄 2자, 5자→2줄 2자, 7자→2줄 3자
-  const lines = [];
-  for (let i = 0; i < rest.length; i += per) lines.push(rest.slice(i, i + per).join(''));
-  return { long: ch[0], rest: lines, span: per };
+export function withIn(word, on) {
+  const n = Array.from(String(word || '')).length;
+  return on && canAddIn(n) ? `${word}인` : String(word || '');
 }
