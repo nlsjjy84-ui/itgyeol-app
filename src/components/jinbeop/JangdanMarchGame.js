@@ -11,12 +11,13 @@ import { t as i18nT } from '../../i18n';
 import { judgeBeat, stepAfter } from '../../utils/jangdan';
 
 // 2026-12-29 「장단에 맞춰 대형 바꾸기」 — 진법이 전하려는 것은 "여럿이 한 몸처럼, 장단에 맞춰 움직이기".
-// 상쇠의 꽹과리 박이 울릴 때 「얼쑤!」를 누르면 풍물패 전체가 한 걸음씩 함께 움직여 대형이 만들어진다.
+// 장구 박이 울릴 때 「얼쑤!」를 누르면 풍물패 전체가 한 걸음씩 함께 움직여 대형이 만들어진다.
 // 박을 놓치고 아무 때나 누르면(엇박) 줄이 한 걸음 흐트러진다. 엇박이 기회를 다 쓰면 다시.
-// 한 장단 = 네 박(덩·쿵·따·쿵). 두 장단(여덟 걸음)이면 대형 완성.
+// 한 장단 = 네 박. 두 장단(여덟 걸음)이면 대형 완성.
+// 2026-12-29: 박은 장구가 친다 — 장구 구음 「덩·궁·따·궁」(장주영 확인. 「쿵」은 없는 구음, 꽹과리는 갱·갠·지·그랑)
 
 const STEPS = 8;
-const BEAT_NAMES = ['덩', '쿵', '따', '쿵'];
+const BEAT_NAMES = ['덩', '궁', '따', '궁']; // 장구 구음(장주영 확인: 덩·궁·따·궁)
 
 function scatter(n) {
   // 마당 여기저기 흩어진 자리(가장자리에 너무 붙지 않게)
@@ -93,12 +94,12 @@ export default function JangdanMarchGame({ positions, color, streak = 0, onSucce
       lastBeatAt.current = Date.now();
       const b = k % 4;
       setBeatIdx(b);
-      play(b === 0 ? 'gong' : 'tap'); // 덩=꽹과리, 나머지=딱
+      play(b === 0 ? 'drum' : 'tap'); // 덩=큰 소리, 나머지=작은 소리
       pulse.setValue(1);
       Animated.timing(pulse, { toValue: 0, duration: beatMs * 0.8, useNativeDriver: false }).start();
       k += 1;
       beatCount.current = k;
-      if (k > maxBeats) finish(false, i18nT('장단이 끝났어요. 꽹과리 박을 들으며 다시 맞춰 볼까요?'));
+      if (k > maxBeats) finish(false, i18nT('장단이 끝났어요. 장구 박을 들으며 다시 맞춰 볼까요?'));
     };
     setTimeout(() => {
       tick();
@@ -128,7 +129,7 @@ export default function JangdanMarchGame({ positions, color, streak = 0, onSucce
     missRef.current = m;
     setMiss(m);
     setProg(stepAfter(progRef.current, false, STEPS));
-    setMsg(i18nT('엇박이에요! 꽹과리 소리에 맞춰 눌러요'));
+    setMsg(i18nT('엇박이에요! 장구 소리에 맞춰 눌러요'));
     if (m >= chances) finish(false, i18nT('엇박이 세 번 났어요. 장단을 다시 들어 볼까요?'));
   };
 
@@ -176,7 +177,7 @@ export default function JangdanMarchGame({ positions, color, streak = 0, onSucce
         {phase === 'done' ? <Text style={styles.done}>{msg}</Text> : null}
       </View>
 
-      {/* 장단 칸: 덩 쿵 따 쿵 — 지금 박에 불이 들어온다 */}
+      {/* 장단 칸: 네 박 — 지금 박에 불이 들어온다 */}
       <View style={styles.beats}>
         {BEAT_NAMES.map((b, i) => (
           <View key={i} style={[styles.beat, beatIdx === i && phase === 'playing' && { backgroundColor: i === 0 ? colors.accent : colors.hwang, borderColor: 'transparent' }]}>
@@ -194,7 +195,7 @@ export default function JangdanMarchGame({ positions, color, streak = 0, onSucce
       ) : (
         <SealButton label={phase === 'done' ? i18nT('다시 놀기') : i18nT('다시 장단 맞추기')} onPress={start} sound="drum" style={{ marginTop: 6, minWidth: 200 }} />
       )}
-      <Text style={styles.msg}>{phase === 'playing' ? msg || i18nT('꽹과리 박이 울리는 순간 「얼쑤!」를 눌러요 (스페이스바)') : phase === 'ready' ? msg : ''}</Text>
+      <Text style={styles.msg}>{phase === 'playing' ? msg || i18nT('장구 박이 울리는 순간 「얼쑤!」를 눌러요 (스페이스바)') : phase === 'ready' ? msg : ''}</Text>
     </View>
   );
 }
