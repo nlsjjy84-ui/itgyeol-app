@@ -178,7 +178,7 @@ export default function EuljaFlowGame({ color, peopleCount = 8, streak = 0, onSu
 
 const styles = StyleSheet.create({
   wrap: { alignItems: 'center', width: '100%', flex: 1, justifyContent: 'flex-start', paddingTop: 6 },
-  roundText: { fontSize: 14, fontWeight: '800', color: colors.ink, marginBottom: 8, textAlign: 'center', backgroundColor: colors.accentSoft, paddingHorizontal: 14, paddingVertical: 6, borderRadius: 3, overflow: 'hidden' },
+  roundText: { fontSize: 14, fontWeight: '800', color: colors.ink, marginBottom: 8, textAlign: 'center', backgroundColor: colors.accentSoft, paddingHorizontal: 14, paddingVertical: 6, borderRadius: 10, overflow: 'hidden' },
   field: {
     width: '100%',
     maxWidth: 340,
@@ -186,8 +186,8 @@ const styles = StyleSheet.create({
     position: 'relative',
     backgroundColor: colors.borderSoft,
     borderWidth: 2,
-    borderColor: colors.ink,
-    borderRadius: 6,
+    borderColor: colors.border,
+    borderRadius: 14,
     marginBottom: 10,
     overflow: 'hidden',
   },
@@ -195,7 +195,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     width: 4,
     height: 4,
-    borderRadius: 2,
+    borderRadius: 10,
     marginLeft: -2,
     marginTop: -2,
     backgroundColor: 'rgba(0,0,0,0.18)',
@@ -265,6 +265,6 @@ const styles = StyleSheet.create({
     flex: 1,
     marginHorizontal: 6,
   },
-  bigBtn: { minWidth: 200, alignItems: 'center', paddingHorizontal: 30, paddingVertical: 14, borderRadius: 4, borderBottomWidth: 4, borderBottomColor: 'rgba(0,0,0,0.28)' },
+  bigBtn: { minWidth: 200, alignItems: 'center', paddingHorizontal: 30, paddingVertical: 14, borderRadius: 14, borderBottomWidth: 4, borderBottomColor: 'rgba(0,0,0,0.28)' },
   bigBtnText: { color: '#fff', fontWeight: '700', fontSize: 17, letterSpacing: 1 },
 });

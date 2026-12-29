@@ -302,7 +302,7 @@ const styles = StyleSheet.create({
     left: 10,
     right: 10,
     height: 2,
-    borderRadius: 1,
+    borderRadius: 10,
     backgroundColor: 'rgba(0,0,0,0.12)',
   },
   playerMascot: { position: 'absolute', bottom: 8, left: '16%', marginLeft: -23 },
@@ -365,7 +365,7 @@ const styles = StyleSheet.create({
   },
   gaugeFill: { height: '100%' },
   count: { fontSize: 15, fontWeight: '700', color: colors.ink, marginBottom: 20 },
-  bigBtn: { minWidth: 200, alignItems: 'center', paddingHorizontal: 30, paddingVertical: 14, borderRadius: 4, borderBottomWidth: 4, borderBottomColor: 'rgba(0,0,0,0.28)' },
+  bigBtn: { minWidth: 200, alignItems: 'center', paddingHorizontal: 30, paddingVertical: 14, borderRadius: 14, borderBottomWidth: 4, borderBottomColor: 'rgba(0,0,0,0.28)' },
   bigBtnText: { color: '#fff', fontWeight: '700', fontSize: 17, letterSpacing: 1 },
   tapBtn: {
     width: 220,

@@ -33,7 +33,7 @@ const st = StyleSheet.create({
   case: { backgroundColor: '#1d1915', borderTopLeftRadius: 12, borderTopRightRadius: 12, alignItems: 'center', justifyContent: 'flex-end', overflow: 'hidden' },
   floor: { position: 'absolute', height: 18, borderRadius: 40, backgroundColor: 'rgba(255,233,194,0.10)' },
   glow: { position: 'absolute', backgroundColor: '#ffe9c2', alignSelf: 'center' },
-  shadow: { position: 'absolute', height: 7, borderRadius: 8, backgroundColor: 'rgba(0,0,0,0.6)' },
+  shadow: { position: 'absolute', height: 7, borderRadius: 16, backgroundColor: 'rgba(0,0,0,0.6)' },
   plinth: { position: 'absolute', bottom: 0, height: 12, backgroundColor: '#e9e1d2', borderTopLeftRadius: 3, borderTopRightRadius: 3 },
   label: { backgroundColor: '#f7f2e8', borderBottomLeftRadius: 12, borderBottomRightRadius: 12, padding: 9, gap: 2, borderWidth: 1, borderTopWidth: 0, borderColor: '#e3d9c6' },
   name: { fontSize: 13, fontWeight: '800', color: '#1d1915' },

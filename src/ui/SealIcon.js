@@ -153,5 +153,5 @@ export default function SealIcon({ kind, letter, size = 60, bg = colors.accent, 
 }
 
 const st = StyleSheet.create({
-  seal: { borderRadius: 4, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: 'rgba(0,0,0,0.25)', overflow: 'hidden' },
+  seal: { borderRadius: 14, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: 'rgba(0,0,0,0.25)', overflow: 'hidden' },
 });

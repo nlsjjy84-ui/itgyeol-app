@@ -57,4 +57,4 @@ export default function Piece({ shape = 'seal', size = 40, label, color = colors
   );
 }
 
-const styles = StyleSheet.create({ sq: { position: 'absolute', borderRadius: 3 } });
+const styles = StyleSheet.create({ sq: { position: 'absolute', borderRadius: 10 } });

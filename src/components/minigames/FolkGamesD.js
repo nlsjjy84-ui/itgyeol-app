@@ -470,15 +470,15 @@ export function JachigiSwipeGame({ color, onComplete, targetHits = 10, maxMiss =
           <View style={{ position: 'absolute', left: HOLE_X - 18, top: GROUND - 3, width: 36, height: 9, borderRadius: 18, backgroundColor: '#4a3726' }} />
           {/* 수비 */}
           <View style={{ position: 'absolute', left: q.fielder - 12, top: GROUND - 46, alignItems: 'center' }}>
-            <View style={{ width: 16, height: 16, borderRadius: 8, backgroundColor: '#e8c9a0', borderWidth: 1.5, borderColor: '#3a2a1a' }} />
+            <View style={{ width: 16, height: 16, borderRadius: 16, backgroundColor: '#e8c9a0', borderWidth: 1.5, borderColor: '#3a2a1a' }} />
             <View style={{ width: 22, height: 28, marginTop: 1, borderTopLeftRadius: 8, borderTopRightRadius: 8, backgroundColor: '#3f6f8f' }} />
             <Text style={{ fontSize: 9, color: '#3a2a1a', marginTop: 1 }}>{i18nT('수비')}</Text>
           </View>
           {/* 긴 자(채) */}
-          <View style={{ position: 'absolute', left: HOLE_X - 50, top: GROUND - 30, width: 74, height: 7, borderRadius: 3, backgroundColor: '#8a5a2b', borderWidth: 1, borderColor: '#4a2f15', transform: [{ rotate: q.step === 'hit' ? '-35deg' : '18deg' }] }} />
+          <View style={{ position: 'absolute', left: HOLE_X - 50, top: GROUND - 30, width: 74, height: 7, borderRadius: 10, backgroundColor: '#8a5a2b', borderWidth: 1, borderColor: '#4a2f15', transform: [{ rotate: q.step === 'hit' ? '-35deg' : '18deg' }] }} />
           {/* 짧은 알 */}
-          <View style={{ position: 'absolute', left: alX - 15, top: alY - 3, width: 30, height: 7, borderRadius: 3, backgroundColor: '#b07a45', borderWidth: 1, borderColor: '#5a3a1a', transform: [{ rotate: `${alRot}deg` }] }} />
-          {q.last != null && !q.fly ? <View style={{ position: 'absolute', left: HOLE_X + q.last * JA_PX - 3, top: GROUND - 3, width: 6, height: 6, borderRadius: 3, backgroundColor: '#b3382c' }} /> : null}
+          <View style={{ position: 'absolute', left: alX - 15, top: alY - 3, width: 30, height: 7, borderRadius: 10, backgroundColor: '#b07a45', borderWidth: 1, borderColor: '#5a3a1a', transform: [{ rotate: `${alRot}deg` }] }} />
+          {q.last != null && !q.fly ? <View style={{ position: 'absolute', left: HOLE_X + q.last * JA_PX - 3, top: GROUND - 3, width: 6, height: 6, borderRadius: 10, backgroundColor: '#b3382c' }} /> : null}
           <Text style={st.note}>{i18nT(q.note)}</Text>
         </View>
       </View>
@@ -494,25 +494,25 @@ const st = StyleSheet.create({
   spinWrap: { position: 'absolute', left: 90, bottom: 8 },
   note: { position: 'absolute', top: 6, width: '100%', textAlign: 'center', fontSize: 13, fontWeight: '800', color: colors.ink },
   card: { position: 'absolute', fontSize: 72 },
-  gust: { position: 'absolute', height: 3, borderRadius: 2, backgroundColor: '#7aa0b8' },
-  windTrack: { position: 'absolute', right: 10, top: 40, bottom: 40, width: 16, borderRadius: 8, backgroundColor: 'rgba(0,0,0,0.1)', overflow: 'visible', justifyContent: 'flex-end' },
-  windFill: { width: '100%', borderRadius: 8 },
+  gust: { position: 'absolute', height: 3, borderRadius: 10, backgroundColor: '#7aa0b8' },
+  windTrack: { position: 'absolute', right: 10, top: 40, bottom: 40, width: 16, borderRadius: 16, backgroundColor: 'rgba(0,0,0,0.1)', overflow: 'visible', justifyContent: 'flex-end' },
+  windFill: { width: '100%', borderRadius: 16 },
   windLine: { position: 'absolute', left: -6, right: -6, height: 3, backgroundColor: '#b3382c' },
   ground: { position: 'absolute', left: 0, right: 0, height: 3, backgroundColor: '#8b7b55' },
   thrower: { position: 'absolute', width: 28, height: 34, borderRadius: 10, backgroundColor: '#7d6b4d' },
   jar: { position: 'absolute', width: 32, height: 44, borderRadius: 12, backgroundColor: '#a9553a', alignItems: 'center' },
-  jarMouth: { width: 22, height: 6, borderRadius: 4, backgroundColor: '#4a2a1d', marginTop: -2 },
-  arrow: { position: 'absolute', width: 24, height: 4, borderRadius: 2 },
-  lastDot: { position: 'absolute', width: 8, height: 8, borderRadius: 4, backgroundColor: '#b3382c' },
+  jarMouth: { width: 22, height: 6, borderRadius: 14, backgroundColor: '#4a2a1d', marginTop: -2 },
+  arrow: { position: 'absolute', width: 24, height: 4, borderRadius: 10 },
+  lastDot: { position: 'absolute', width: 8, height: 8, borderRadius: 14, backgroundColor: '#b3382c' },
   dial: { position: 'absolute', top: 262, width: 120 },
   dialLabel: { fontSize: 12, fontWeight: '800', color: colors.ink, marginBottom: 4 },
-  dialTrack: { height: 10, borderRadius: 5, backgroundColor: 'rgba(0,0,0,0.15)', justifyContent: 'center' },
+  dialTrack: { height: 10, borderRadius: 14, backgroundColor: 'rgba(0,0,0,0.15)', justifyContent: 'center' },
   dialKnob: { position: 'absolute', width: 18, height: 18, borderRadius: 9, marginLeft: -9, top: -4 },
-  throwBtn: { minWidth: 160, alignItems: 'center', paddingHorizontal: 40, paddingVertical: 12, borderRadius: 4, borderBottomWidth: 4, borderBottomColor: 'rgba(0,0,0,0.28)' },
+  throwBtn: { minWidth: 160, alignItems: 'center', paddingHorizontal: 40, paddingVertical: 12, borderRadius: 14, borderBottomWidth: 4, borderBottomColor: 'rgba(0,0,0,0.28)' },
   throwTxt: { color: '#fff', fontWeight: '800', fontSize: 16 },
   hole: { position: 'absolute', width: 48, height: 48, borderRadius: 24, backgroundColor: 'rgba(0,0,0,0.12)' },
   glyph: { position: 'absolute', width: 60, textAlign: 'center', fontSize: 52, fontWeight: '900' },
-  stick: { position: 'absolute', width: 44, height: 8, borderRadius: 4 },
-  timerTrack: { position: 'absolute', left: 20, right: 20, bottom: 14, height: 8, borderRadius: 4, backgroundColor: 'rgba(0,0,0,0.12)', overflow: 'hidden' },
-  timerFill: { height: '100%', borderRadius: 4 },
+  stick: { position: 'absolute', width: 44, height: 8, borderRadius: 14 },
+  timerTrack: { position: 'absolute', left: 20, right: 20, bottom: 14, height: 8, borderRadius: 14, backgroundColor: 'rgba(0,0,0,0.12)', overflow: 'hidden' },
+  timerFill: { height: '100%', borderRadius: 14 },
 });

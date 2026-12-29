@@ -78,7 +78,7 @@ const st = StyleSheet.create({
   safe: { flex: 1 },
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 18, paddingTop: 10, paddingBottom: 4 },
   dots: { flexDirection: 'row', gap: 5, flex: 1, flexWrap: 'wrap' },
-  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.borderSoft },
+  dot: { width: 8, height: 8, borderRadius: 14, backgroundColor: colors.borderSoft },
   dotOn: { backgroundColor: colors.accent, width: 18 },
   dotDone: { backgroundColor: colors.muted },
   skip: { fontSize: 13, color: colors.muted },

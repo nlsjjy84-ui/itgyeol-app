@@ -162,12 +162,12 @@ const SLOT_SIZE = 44;
 
 const styles = StyleSheet.create({
   wrap: { alignItems: 'center', width: '100%', flex: 1, justifyContent: 'flex-start', paddingTop: 6 },
-  roundText: { fontSize: 14, fontWeight: '800', color: colors.ink, marginBottom: 8, textAlign: 'center', backgroundColor: colors.accentSoft, paddingHorizontal: 14, paddingVertical: 6, borderRadius: 3, overflow: 'hidden' },
+  roundText: { fontSize: 14, fontWeight: '800', color: colors.ink, marginBottom: 8, textAlign: 'center', backgroundColor: colors.accentSoft, paddingHorizontal: 14, paddingVertical: 6, borderRadius: 10, overflow: 'hidden' },
   timeTrack: {
     width: '100%',
     maxWidth: 340,
     height: 8,
-    borderRadius: 4,
+    borderRadius: 14,
     backgroundColor: 'rgba(0,0,0,0.08)',
     overflow: 'hidden',
     marginBottom: 12,
@@ -181,8 +181,8 @@ const styles = StyleSheet.create({
     position: 'relative',
     backgroundColor: colors.paper,
     borderWidth: 2,
-    borderColor: colors.ink,
-    borderRadius: 6,
+    borderColor: colors.border,
+    borderRadius: 14,
     marginBottom: 14,
   },
   slot: {
@@ -217,6 +217,6 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     color: colors.accent,
   },
-  bigBtn: { minWidth: 200, alignItems: 'center', paddingHorizontal: 30, paddingVertical: 14, borderRadius: 4, borderBottomWidth: 4, borderBottomColor: 'rgba(0,0,0,0.28)' },
+  bigBtn: { minWidth: 200, alignItems: 'center', paddingHorizontal: 30, paddingVertical: 14, borderRadius: 14, borderBottomWidth: 4, borderBottomColor: 'rgba(0,0,0,0.28)' },
   bigBtnText: { color: '#fff', fontWeight: '700', fontSize: 17, letterSpacing: 1 },
 });

@@ -62,7 +62,7 @@ export default function KioskScreen({ navigation }) {
 const st = StyleSheet.create({
   safe: { flex: 1, backgroundColor: 'transparent' },
   content: { padding: 20, paddingBottom: 40 },
-  qrBox: { padding: 12, backgroundColor: '#ffffff', borderRadius: 4, alignSelf: 'center' },
+  qrBox: { padding: 12, backgroundColor: '#ffffff', borderRadius: 14, alignSelf: 'center' },
   url: { fontSize: 11.5, color: colors.muted, marginTop: 8, textAlign: 'center' },
   lines: { marginTop: 14, gap: 10 },
   line: { borderLeftWidth: 4, borderLeftColor: colors.accent, paddingLeft: 12, paddingVertical: 2 },
@@ -71,6 +71,6 @@ const st = StyleSheet.create({
   note: { fontSize: 12, color: colors.muted, marginTop: 16, lineHeight: 18 },
   oh: { fontSize: 15, fontFamily: fonts.serifBold, color: colors.ink, marginBottom: 4 },
   ops: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 },
-  op: { borderWidth: 1, borderColor: colors.ink, paddingVertical: 8, paddingHorizontal: 12, borderRadius: 2 },
+  op: { borderWidth: 1, borderColor: colors.border, paddingVertical: 8, paddingHorizontal: 12, borderRadius: 10 },
   opTxt: { fontSize: 13, color: colors.ink, fontFamily: fonts.serifBold },
 });

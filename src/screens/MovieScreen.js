@@ -350,7 +350,7 @@ const st = StyleSheet.create({
   sharedBox: { backgroundColor: '#20303c', borderRadius: 14, padding: 12, gap: 8, marginBottom: 10 },
   sharedTxt: { color: '#f6e7c4', fontSize: 14, lineHeight: 20 },
   share: { flexDirection: 'row', gap: 12, alignItems: 'center', backgroundColor: colors.paper, borderRadius: 14, padding: 12, borderWidth: 1, borderColor: colors.borderSoft },
-  qr: { padding: 6, backgroundColor: '#fff', borderRadius: 8 },
+  qr: { padding: 6, backgroundColor: '#fff', borderRadius: 16 },
   shareTxt: { fontSize: 13, color: colors.ink, lineHeight: 19 },
   note: { fontSize: 13, color: colors.muted, textAlign: 'center' },
   h: { fontSize: 17, fontWeight: '700', color: colors.ink, marginTop: 22, marginBottom: 8 },

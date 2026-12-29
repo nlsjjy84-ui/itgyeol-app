@@ -105,7 +105,7 @@ const styles = StyleSheet.create({
   swatch: {
     width: 9,
     height: 9,
-    borderRadius: 5,
+    borderRadius: 14,
   },
   chipText: { fontSize: 11, fontWeight: '700' },
 });

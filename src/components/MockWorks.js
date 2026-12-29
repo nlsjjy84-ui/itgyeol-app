@@ -16,7 +16,7 @@ export function WorkImage({ work, size }) {
   return (
     <View style={{ width: size, height: size }}>
       <Image source={r.img} style={{ width: size, height: size }} resizeMode="contain" />
-      <View style={{ position: 'absolute', right: 0, bottom: 0, width: inset, height: inset, borderRadius: 8, backgroundColor: '#fffdf7', borderWidth: 1, borderColor: '#d9cfbd', alignItems: 'center', justifyContent: 'center' }}>
+      <View style={{ position: 'absolute', right: 0, bottom: 0, width: inset, height: inset, borderRadius: 16, backgroundColor: '#fffdf7', borderWidth: 1, borderColor: '#d9cfbd', alignItems: 'center', justifyContent: 'center' }}>
         <Image source={MOCK_IMAGES[work.id]} style={{ width: inset - 6, height: inset - 6 }} resizeMode="contain" />
       </View>
     </View>

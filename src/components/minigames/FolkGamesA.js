@@ -463,7 +463,7 @@ export function StoneBalanceGame({ color, onComplete, holdSec = 4, maxDrops = 6 
             </View>
           </View>
           <View style={[st.balProg, { left: 20, width: BW }]}>
-            <View style={{ width: `${q.prog * 100}%`, height: '100%', backgroundColor: colors.green, borderRadius: 6 }} />
+            <View style={{ width: `${q.prog * 100}%`, height: '100%', backgroundColor: colors.green, borderRadius: 14 }} />
           </View>
           <Text style={st.balTxt}>{i18nT('◀ 왼쪽 누르기 · 오른쪽 누르기 ▶')}</Text>
         </View>
@@ -479,7 +479,7 @@ const st = StyleSheet.create({
   finger: { position: 'absolute', width: 22, height: 22, borderRadius: 11, borderWidth: 4, backgroundColor: 'rgba(255,255,255,0.7)' },
   ring: { position: 'absolute', borderWidth: 3, borderColor: '#8a6b3c', backgroundColor: 'rgba(214,190,140,0.25)' },
   marble: { position: 'absolute', borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.7)' },
-  dot: { position: 'absolute', width: 6, height: 6, borderRadius: 3, backgroundColor: colors.accent },
+  dot: { position: 'absolute', width: 6, height: 6, borderRadius: 10, backgroundColor: colors.accent },
   topFloor: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 60, backgroundColor: 'rgba(176,138,74,0.22)' },
   topZone: { position: 'absolute', top: 0, bottom: 0, width: '50%', justifyContent: 'flex-end' },
   zonePress: { flex: 1, justifyContent: 'flex-end', alignItems: 'center', paddingBottom: 14 },
@@ -495,6 +495,6 @@ const st = StyleSheet.create({
   balBar: { position: 'absolute', top: 150, height: 44, borderRadius: 22, backgroundColor: colors.border },
   balZone: { position: 'absolute', top: 0, bottom: 0, backgroundColor: 'rgba(107,143,60,0.45)', borderRadius: 22 },
   balStone: { position: 'absolute', top: 4, width: 34, height: 36, alignItems: 'center', justifyContent: 'center' },
-  balProg: { position: 'absolute', top: 214, height: 12, borderRadius: 6, backgroundColor: colors.border, overflow: 'hidden' },
+  balProg: { position: 'absolute', top: 214, height: 12, borderRadius: 14, backgroundColor: colors.border, overflow: 'hidden' },
   balTxt: { position: 'absolute', bottom: 18, width: '100%', textAlign: 'center', fontSize: 13, fontWeight: '800', color: colors.muted },
 });

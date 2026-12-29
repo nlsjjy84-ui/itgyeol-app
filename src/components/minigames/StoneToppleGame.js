@@ -324,12 +324,12 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: 360,
     height: 30,
-    borderRadius: 8,
+    borderRadius: 16,
     backgroundColor: 'rgba(0,0,0,0.05)',
     marginBottom: 4,
     overflow: 'visible',
   },
-  aimZone: { position: 'absolute', top: 0, bottom: 0, borderRadius: 8 },
+  aimZone: { position: 'absolute', top: 0, bottom: 0, borderRadius: 16 },
   aimMark: { position: 'absolute', bottom: -16, fontSize: 16, fontWeight: '900', marginLeft: -8 },
   aimBtnRow: {
     width: '100%',
@@ -395,7 +395,7 @@ const styles = StyleSheet.create({
   },
   gaugeFill: { height: '100%' },
   count: { fontSize: 15, fontWeight: '700', color: colors.ink, marginBottom: 20 },
-  bigBtn: { minWidth: 200, alignItems: 'center', paddingHorizontal: 30, paddingVertical: 14, borderRadius: 4, borderBottomWidth: 4, borderBottomColor: 'rgba(0,0,0,0.28)' },
+  bigBtn: { minWidth: 200, alignItems: 'center', paddingHorizontal: 30, paddingVertical: 14, borderRadius: 14, borderBottomWidth: 4, borderBottomColor: 'rgba(0,0,0,0.28)' },
   bigBtnText: { color: '#fff', fontWeight: '700', fontSize: 17, letterSpacing: 1 },
   tapBtn: {
     width: 220,

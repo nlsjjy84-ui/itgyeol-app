@@ -295,7 +295,7 @@ const st = StyleSheet.create({
     borderWidth: 1, borderColor: colors.borderSoft, ...glowShadow,
   },
   launcherTxt: { fontSize: 13, color: colors.ink, fontFamily: fonts.serifBold },
-  waiting: { position: 'absolute', top: 2, left: 28, width: 9, height: 9, borderRadius: 5, backgroundColor: colors.accent },
+  waiting: { position: 'absolute', top: 2, left: 28, width: 9, height: 9, borderRadius: 14, backgroundColor: colors.accent },
   bubble: {
     position: 'absolute', right: 12, bottom: 64, width: 340, maxWidth: '94%', padding: 14, gap: 10,
     borderRadius: 22, backgroundColor: colors.paper, borderWidth: 1, borderColor: colors.borderSoft, ...glowShadow,
@@ -319,7 +319,7 @@ const st = StyleSheet.create({
   glowSub: { fontSize: 11, color: '#fff', opacity: 0.9, marginTop: 2 },
   lanterns: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   zone: { flexDirection: 'row', gap: 5 },
-  dot: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.borderSoft },
+  dot: { width: 10, height: 10, borderRadius: 14, backgroundColor: colors.borderSoft },
   dotLit: { backgroundColor: colors.hwang },
   dotNow: { backgroundColor: colors.accent },
   recap: { padding: 12, borderRadius: 16, backgroundColor: colors.accentSoft, gap: 6 },

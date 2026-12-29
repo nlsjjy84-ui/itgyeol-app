@@ -401,6 +401,6 @@ export function GomuJumpGame({ color, onComplete, beatMs = 620, perLevel = 3 }) 
 
 const st = StyleSheet.create({
   note: { position: 'absolute', left: 0, right: 0, top: 92, textAlign: 'center', fontSize: 14, fontWeight: '800', color: colors.ink, paddingHorizontal: 10 },
-  bigTap: { minWidth: 220, alignItems: 'center', paddingVertical: 16, borderRadius: 6, borderBottomWidth: 4, borderBottomColor: 'rgba(0,0,0,0.28)' },
+  bigTap: { minWidth: 220, alignItems: 'center', paddingVertical: 16, borderRadius: 14, borderBottomWidth: 4, borderBottomColor: 'rgba(0,0,0,0.28)' },
   bigTapTxt: { color: '#fff', fontWeight: '800', fontSize: 18, letterSpacing: 1 },
 });

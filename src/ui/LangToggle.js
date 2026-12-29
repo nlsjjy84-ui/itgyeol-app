@@ -82,7 +82,7 @@ const st = StyleSheet.create({
   col: { alignItems: 'flex-end', gap: 4 },
   row: { flexDirection: 'row', gap: 4, justifyContent: 'flex-end' },
   chip: { paddingHorizontal: 9, paddingVertical: 4, borderRadius: 12, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.paper },
-  on: { backgroundColor: colors.ink, borderColor: colors.ink },
+  on: { backgroundColor: colors.ink, borderColor: colors.border },
   txt: { fontSize: 11, color: colors.ink, fontWeight: '600' },
   txtOn: { color: colors.paper },
 });

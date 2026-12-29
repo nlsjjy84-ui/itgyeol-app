@@ -78,7 +78,7 @@ function Photos({ items }) {
     <View style={st.grid}>
       {withImg.map((it) => (
         <Pressable key={it[4]} style={{ width: size }} onPress={() => Linking.openURL(itemLink(it)).catch(() => {})}>
-          <Image source={CATALOG_IMAGES[it[6]]} style={{ width: size, height: size, borderRadius: 6, backgroundColor: '#fff' }} resizeMode="cover" />
+          <Image source={CATALOG_IMAGES[it[6]]} style={{ width: size, height: size, borderRadius: 14, backgroundColor: '#fff' }} resizeMode="cover" />
           <Text style={st.gridName} numberOfLines={2}>{it[0]}</Text>
         </Pressable>
       ))}
@@ -352,7 +352,7 @@ const st = StyleSheet.create({
   wrap: { padding: 18, paddingTop: 6, paddingBottom: 80, maxWidth: 940, width: '100%', alignSelf: 'center' },
   intro: { fontSize: 12.5, color: colors.muted, lineHeight: 19, marginBottom: 10 },
   tabs: { flexDirection: 'row', gap: 6, marginBottom: 10 },
-  tab: { paddingVertical: 7, paddingHorizontal: 16, borderRadius: 16, borderWidth: 1.5, borderColor: colors.ink },
+  tab: { paddingVertical: 7, paddingHorizontal: 16, borderRadius: 16, borderWidth: 1.5, borderColor: colors.border },
   tabOn: { backgroundColor: colors.ink },
   tabTxt: { fontSize: 13, fontWeight: '700', color: colors.ink },
   tabTxtOn: { color: colors.paper },
@@ -375,19 +375,19 @@ const st = StyleSheet.create({
   note: { fontSize: 12.5, color: colors.muted, lineHeight: 18 },
   h3: { fontSize: 12.5, color: colors.muted, fontWeight: '800', marginTop: 12, marginBottom: 6 },
   pickRow: { flexDirection: 'row', gap: 8, marginVertical: 6 },
-  pickBtn: { paddingVertical: 8, paddingHorizontal: 14, borderRadius: 4, borderWidth: 1.5, borderColor: colors.accent },
+  pickBtn: { paddingVertical: 8, paddingHorizontal: 14, borderRadius: 14, borderWidth: 1.5, borderColor: colors.accent },
   pickBtnOn: { backgroundColor: colors.accent },
   pickTxt: { color: colors.accent, fontWeight: '800', fontSize: 13 },
   pickTxtOn: { color: '#fff' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 8 },
   gridName: { fontSize: 11, color: colors.ink, marginTop: 3, lineHeight: 14 },
   row: { flexDirection: 'row', gap: 10, paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: colors.border, alignItems: 'center' },
-  rowImg: { width: 46, height: 46, borderRadius: 4, backgroundColor: '#fff' },
+  rowImg: { width: 46, height: 46, borderRadius: 14, backgroundColor: '#fff' },
   rowImgEmpty: { backgroundColor: colors.border, opacity: 0.4 },
   rowName: { fontSize: 13.5, color: colors.ink, fontFamily: fonts.serifBold },
   rowMeta: { fontSize: 11.5, color: colors.muted },
   tagRow: { flexDirection: 'row', gap: 5, marginTop: 2 },
-  tag: { fontSize: 10.5, paddingHorizontal: 6, paddingVertical: 1, borderRadius: 8, overflow: 'hidden' },
+  tag: { fontSize: 10.5, paddingHorizontal: 6, paddingVertical: 1, borderRadius: 16, overflow: 'hidden' },
   tagFree: { color: colors.accentDeep || colors.accent, borderWidth: 1, borderColor: colors.border },
   tagUn: { color: '#fff', backgroundColor: colors.accent },
   shop: { paddingVertical: 7, borderBottomWidth: 1, borderBottomColor: colors.border },
@@ -400,7 +400,7 @@ const st = StyleSheet.create({
   stripHead: { fontSize: 13.5, fontWeight: '800', color: colors.ink, marginBottom: 4 },
   stripLab: { fontSize: 11, color: colors.muted, fontWeight: '800', marginTop: 4 },
   stripRow: { gap: 6, paddingVertical: 4 },
-  stripChip: { alignItems: 'center', width: 64, paddingVertical: 5, borderRadius: 6, borderWidth: 1, borderColor: 'transparent' },
+  stripChip: { alignItems: 'center', width: 64, paddingVertical: 5, borderRadius: 14, borderWidth: 1, borderColor: 'transparent' },
   stripChipOn: { borderColor: colors.accent, backgroundColor: colors.paper },
   stripNone: { width: 30, height: 30, borderRadius: 15, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.muted },
   stripTxt: { fontSize: 10.5, color: colors.ink, marginTop: 3, maxWidth: 60, textAlign: 'center' },
@@ -409,7 +409,7 @@ const st = StyleSheet.create({
   choiceCell: { flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 1 },
   choiceLab: { fontSize: 11, color: colors.muted, fontWeight: '800' },
   choiceName: { fontSize: 13, color: colors.ink, fontFamily: fonts.serifBold, maxWidth: 120 },
-  go: { marginLeft: 'auto', paddingVertical: 9, paddingHorizontal: 16, borderRadius: 4, backgroundColor: colors.ink, borderBottomWidth: 3, borderBottomColor: '#000' },
+  go: { marginLeft: 'auto', paddingVertical: 9, paddingHorizontal: 16, borderRadius: 14, backgroundColor: colors.ink, borderBottomWidth: 3, borderBottomColor: '#000' },
   goOff: { opacity: 0.35 },
   goTxt: { color: colors.paper, fontWeight: '800', fontSize: 13 },
 });

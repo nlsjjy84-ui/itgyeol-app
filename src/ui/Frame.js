@@ -1,35 +1,33 @@
 import React from 'react';
-import { View, StyleSheet } from 'react-native';
+import { View, StyleSheet, Platform } from 'react-native';
 import { colors } from '../theme';
 
-// 병풍·편액처럼 이중 테두리를 두른 패널. 모서리에 작은 네모 장식을 단다.
+// 2026-12-29: 네모난 이중 테두리·모서리 장식 대신, 둥글고 말랑한 카드(한지 파스텔).
+// accent를 주면 카드 왼쪽 위에 그 색의 작은 리본 점을 단다(판마다 색 구분은 그대로).
 export default function Frame({ children, style, tone = 'light', accent }) {
-  const line = accent || colors.accent;
   const dark = tone === 'dark';
   return (
     <View
       style={[
-        styles.outer,
-        { borderColor: dark ? colors.gold : colors.ink, backgroundColor: dark ? colors.night : colors.paper },
+        styles.card,
+        { backgroundColor: dark ? colors.night : colors.paper, borderColor: dark ? colors.nightSoft : colors.borderSoft },
         style,
       ]}
     >
-      <View style={[styles.inner, { borderColor: dark ? colors.gold : line }]} pointerEvents="none" />
-      {['tl', 'tr', 'bl', 'br'].map((k) => (
-        <View key={k} pointerEvents="none" style={[styles.corner, styles[k], { backgroundColor: dark ? colors.gold : line }]} />
-      ))}
+      {accent ? <View pointerEvents="none" style={[styles.dot, { backgroundColor: accent }]} /> : null}
       <View style={styles.content}>{children}</View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  outer: { borderWidth: 2, borderRadius: 4, padding: 0 },
-  inner: { position: 'absolute', top: 4, left: 4, right: 4, bottom: 4, borderWidth: 1, borderRadius: 2 },
-  content: { padding: 14 },
-  corner: { position: 'absolute', width: 7, height: 7 },
-  tl: { top: 1, left: 1 },
-  tr: { top: 1, right: 1 },
-  bl: { bottom: 1, left: 1 },
-  br: { bottom: 1, right: 1 },
+  card: {
+    borderWidth: 1,
+    borderRadius: 26,
+    ...(Platform.OS === 'web'
+      ? { boxShadow: '0 8px 22px rgba(120,80,50,0.10)' }
+      : { shadowColor: '#7a5032', shadowOpacity: 0.1, shadowRadius: 14, shadowOffset: { width: 0, height: 6 }, elevation: 3 }),
+  },
+  content: { padding: 16 },
+  dot: { position: 'absolute', top: 14, right: 16, width: 10, height: 10, borderRadius: 14, opacity: 0.9 },
 });

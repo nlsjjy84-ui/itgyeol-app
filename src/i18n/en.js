@@ -3,6 +3,7 @@
 // Game screens and mission details come in phase 2.
 
 const ui = {
+  "안녕! 나는 풍이야. 한 판 놀면 진짜 박물관 유물을 줄게": "Hi! I'm Pungi. Play one round and I'll give you a real museum treasure",
   "반응이 가장 큰 순간을 몇 장 찍어 두었다가 마지막에 깜짝 선물로 보여 드려요. 녹화하지 않고, 저장하지 않으면 사라져요.": "We snap a few photos at your biggest moments and show them as a surprise gift at the end. Nothing is recorded, and the photos disappear unless you save them.",
   "짧게 터지는 소리의 횟수만 세요. 녹음하지 않아요.": "We only count short bursts of sound. Nothing is recorded.",
   "나중에 오른쪽 위 「몸짓·표정 담기」에서 언제든 바꿀 수 있어요.": "You can change this anytime with 「Moves & expressions」 at the top right.",

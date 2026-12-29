@@ -33,8 +33,8 @@ const styles = StyleSheet.create({
   board: {
     backgroundColor: colors.borderSoft,
     borderWidth: 2,
-    borderColor: colors.ink,
-    borderRadius: 4,
+    borderColor: colors.border,
+    borderRadius: 14,
     overflow: 'hidden',
   },
 });

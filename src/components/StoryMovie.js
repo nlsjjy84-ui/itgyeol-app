@@ -291,9 +291,9 @@ export default function StoryMovie({ part, pages, resolve, onPick, onFinish, cho
 
 const st = StyleSheet.create({
   stage: { overflow: 'hidden', borderTopLeftRadius: 18, borderTopRightRadius: 18, backgroundColor: '#0b1016' },
-  mote: { position: 'absolute', width: 4, height: 4, borderRadius: 2, backgroundColor: '#fff3c8' },
+  mote: { position: 'absolute', width: 4, height: 4, borderRadius: 10, backgroundColor: '#fff3c8' },
   halo: { position: 'absolute', backgroundColor: '#ffe7a8', opacity: 0.22 },
-  place: { position: 'absolute', top: 22, left: 16, backgroundColor: '#000000a0', borderRadius: 8, paddingHorizontal: 10, paddingVertical: 4 },
+  place: { position: 'absolute', top: 22, left: 16, backgroundColor: '#000000a0', borderRadius: 16, paddingHorizontal: 10, paddingVertical: 4 },
   placeTxt: { color: '#f6e7c4', fontSize: 16 },
   sub: { backgroundColor: '#111111', borderBottomLeftRadius: 18, borderBottomRightRadius: 18, paddingHorizontal: 18, paddingVertical: 12, minHeight: 96 },
   who: { fontSize: 15, fontWeight: '800', marginBottom: 4 },
@@ -302,9 +302,9 @@ const st = StyleSheet.create({
   choiceRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 10, paddingHorizontal: 12 },
   choice: { backgroundColor: '#fff8ec', borderRadius: 22, paddingHorizontal: 18, paddingVertical: 11, borderWidth: 2, borderColor: '#e0a43a' },
   choiceTxt: { color: '#1b2227', fontSize: 16, fontWeight: '700' },
-  wait: { color: '#fff', fontSize: 12, backgroundColor: '#00000080', paddingHorizontal: 8, borderRadius: 8, overflow: 'hidden' },
+  wait: { color: '#fff', fontSize: 12, backgroundColor: '#00000080', paddingHorizontal: 8, borderRadius: 16, overflow: 'hidden' },
   barWrap: { position: 'absolute', top: 8, left: 10, right: 10, flexDirection: 'row', gap: 4 },
-  barCell: { flex: 1, height: 3, backgroundColor: '#ffffff40', borderRadius: 2, overflow: 'hidden' },
+  barCell: { flex: 1, height: 3, backgroundColor: '#ffffff40', borderRadius: 10, overflow: 'hidden' },
   barFill: { height: 3, backgroundColor: '#fff' },
   ctrl: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8, marginTop: 10 },
   btn: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 16, borderWidth: 1, borderColor: '#c4cdca', backgroundColor: '#fcfdfc' },

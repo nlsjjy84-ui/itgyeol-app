@@ -82,7 +82,7 @@ const styles = StyleSheet.create({
   btnText: { color: '#fff', fontWeight: '700' },
   pick: { flexDirection: 'row', gap: 10, borderWidth: 1, borderColor: colors.border, borderRadius: 12, padding: 12, marginBottom: 8 },
   pickOn: { borderColor: colors.accent },
-  box: { width: 22, height: 22, borderRadius: 6, borderWidth: 2, borderColor: colors.border, alignItems: 'center', justifyContent: 'center', marginTop: 1 },
+  box: { width: 22, height: 22, borderRadius: 14, borderWidth: 2, borderColor: colors.border, alignItems: 'center', justifyContent: 'center', marginTop: 1 },
   boxOn: { backgroundColor: colors.accent, borderColor: colors.accent },
   tick: { color: '#fff', fontWeight: '900', fontSize: 13 },
   pickTitle: { fontSize: 14, fontWeight: '700', color: colors.ink },

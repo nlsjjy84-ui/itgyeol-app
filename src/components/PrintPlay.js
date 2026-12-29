@@ -239,7 +239,7 @@ const styles = StyleSheet.create({
   optGlyph: { fontSize: 44, color: '#1b2227', fontWeight: '700' },
   msg: { fontSize: 12.5, lineHeight: 18, textAlign: 'center', fontWeight: '700' },
   composing: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center', padding: 10, borderWidth: 1.5, borderRadius: 12, backgroundColor: colors.paper },
-  slot: { minWidth: 56, paddingHorizontal: 10, height: 44, borderRadius: 8, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
+  slot: { minWidth: 56, paddingHorizontal: 10, height: 44, borderRadius: 16, borderWidth: 1.5, borderStyle: 'dashed', borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
   slotText: { fontSize: 15, fontWeight: '700', color: colors.muted },
   gloss: { fontSize: 12, textAlign: 'center', color: colors.muted },
   chip: { paddingHorizontal: 14, paddingVertical: 12, borderRadius: 10, borderWidth: 1.5, borderColor: '#b08a4a', backgroundColor: '#fffbf3' },

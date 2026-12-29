@@ -67,7 +67,7 @@ const st = StyleSheet.create({
   tabTxt: { fontSize: 13, fontWeight: '700', color: colors.ink },
   subTabs: { paddingHorizontal: 16, paddingBottom: 8, gap: 6 },
   sub: { paddingHorizontal: 11, paddingVertical: 6, borderRadius: 14, borderWidth: 1, borderColor: colors.borderSoft, backgroundColor: colors.paper },
-  subOn: { backgroundColor: colors.ink, borderColor: colors.ink },
+  subOn: { backgroundColor: colors.ink, borderColor: colors.border },
   subTxt: { fontSize: 12, color: colors.ink },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, justifyContent: 'center', padding: 14, paddingBottom: 40 },
   empty: { color: colors.muted, padding: 20 },

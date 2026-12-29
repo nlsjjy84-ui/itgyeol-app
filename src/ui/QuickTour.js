@@ -57,16 +57,16 @@ export function QuickTourCard({ navigation, onClose }) {
 }
 
 const st = StyleSheet.create({
-  start: { borderRadius: 6, borderWidth: 1.5, borderColor: colors.accent, backgroundColor: colors.accentSoft, padding: 14, gap: 4, marginBottom: 14 },
+  start: { borderRadius: 14, borderWidth: 1.5, borderColor: colors.accent, backgroundColor: colors.accentSoft, padding: 14, gap: 4, marginBottom: 14 },
   startKicker: { fontSize: 11, fontWeight: '800', letterSpacing: 1, color: colors.accent },
   startTitle: { fontSize: 18, color: colors.ink, fontFamily: fonts.serifBold },
   startSub: { fontSize: 13, color: colors.muted, lineHeight: 19 },
-  card: { borderRadius: 6, borderWidth: 1.5, borderColor: colors.ink, backgroundColor: colors.paper, padding: 14, gap: 8, marginTop: 14 },
+  card: { borderRadius: 14, borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.paper, padding: 14, gap: 8, marginTop: 14 },
   head: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   title: { fontSize: 18, color: colors.ink, fontFamily: fonts.serifBold },
   close: { fontSize: 22, color: colors.muted, paddingHorizontal: 4 },
-  step: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, paddingHorizontal: 10, borderRadius: 4, backgroundColor: colors.accentSoft },
-  num: { width: 26, height: 26, borderRadius: 3, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' },
+  step: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, paddingHorizontal: 10, borderRadius: 14, backgroundColor: colors.accentSoft },
+  num: { width: 26, height: 26, borderRadius: 10, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' },
   numTxt: { color: '#fff', fontWeight: '800', fontSize: 13 },
   stepTitle: { fontSize: 15, color: colors.ink, fontFamily: fonts.serifBold },
   stepSub: { fontSize: 12.5, color: colors.muted, lineHeight: 17 },

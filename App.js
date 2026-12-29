@@ -4,6 +4,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useFonts } from 'expo-font';
 import { NanumMyeongjo_400Regular, NanumMyeongjo_700Bold, NanumMyeongjo_800ExtraBold } from '@expo-google-fonts/nanum-myeongjo';
 import { EastSeaDokdo_400Regular } from '@expo-google-fonts/east-sea-dokdo';
+import { Jua_400Regular } from '@expo-google-fonts/jua';
+import { GowunDodum_400Regular } from '@expo-google-fonts/gowun-dodum';
 import { colors, applyThemeMode, THEME_KEY } from './src/theme';
 
 const CONSENT_KEY = 'itgyeol_consent_v1';
@@ -26,6 +28,8 @@ export default function App() {
     NanumMyeongjo_700Bold,
     NanumMyeongjo_800ExtraBold,
     EastSeaDokdo_400Regular,
+    Jua_400Regular,
+    GowunDodum_400Regular,
   });
   const [fontWait, setFontWait] = useState(true);
   useEffect(() => {

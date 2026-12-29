@@ -261,7 +261,7 @@ export default function RhythmJumpGame({
         {/* 줄을 돌리는 두 친구 (한복 저고리·바지) */}
         {[{ side: 'left', c: '#2b5f8e' }, { side: 'right', c: '#b3322b' }].map((k) => (
           <View key={k.side} pointerEvents="none" style={{ position: 'absolute', bottom: GROUND_BOTTOM, [k.side]: 4, alignItems: 'center' }}>
-            <View style={{ width: 16, height: 16, borderRadius: 8, backgroundColor: '#f0d2ad', borderWidth: 1.2, borderColor: '#3a2a1a' }} />
+            <View style={{ width: 16, height: 16, borderRadius: 16, backgroundColor: '#f0d2ad', borderWidth: 1.2, borderColor: '#3a2a1a' }} />
             <View style={{ width: 22, height: 20, marginTop: 1, borderTopLeftRadius: 7, borderTopRightRadius: 7, backgroundColor: k.c }} />
             <View style={{ flexDirection: 'row', gap: 3 }}>
               <View style={{ width: 7, height: 14, backgroundColor: '#efe6d2' }} />
@@ -349,7 +349,7 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: 360,
     height: FIELD_HEIGHT,
-    borderRadius: 6,
+    borderRadius: 14,
     borderWidth: 3,
     backgroundColor: colors.paper,
     overflow: 'hidden',
@@ -360,7 +360,7 @@ const styles = StyleSheet.create({
     left: '9%',
     width: '82%',
     height: 6,
-    borderRadius: 3,
+    borderRadius: 10,
   },
   ground: {
     position: 'absolute',
@@ -403,7 +403,7 @@ const styles = StyleSheet.create({
     top: -3,
     width: 6,
     height: 32,
-    borderRadius: 3,
+    borderRadius: 10,
     backgroundColor: colors.ink,
     marginLeft: -3,
   },
@@ -416,7 +416,7 @@ const styles = StyleSheet.create({
     color: colors.muted,
   },
   count: { fontSize: 15, fontWeight: '700', color: colors.ink, marginTop: 14, marginBottom: 20 },
-  bigBtn: { minWidth: 200, alignItems: 'center', paddingHorizontal: 30, paddingVertical: 14, borderRadius: 4, borderBottomWidth: 4, borderBottomColor: 'rgba(0,0,0,0.28)' },
+  bigBtn: { minWidth: 200, alignItems: 'center', paddingHorizontal: 30, paddingVertical: 14, borderRadius: 14, borderBottomWidth: 4, borderBottomColor: 'rgba(0,0,0,0.28)' },
   bigBtnText: { color: '#fff', fontWeight: '700', fontSize: 17, letterSpacing: 1 },
   tapBtn: {
     width: 220,

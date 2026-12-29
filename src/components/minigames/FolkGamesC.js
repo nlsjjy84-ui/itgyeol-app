@@ -187,8 +187,8 @@ export function HoopSpeedGame({ color, onComplete, targetSec = 14, lives = 3 }) 
           <View style={st.ground} />
           {[0, 1, 2, 3, 4, 5].map((i) => <View key={i} style={[st.dash, { left: ((i * 60 - q.off + 360) % 360) - 30 }]} />)}
           {/* 굴렁대: 끝을 ㄷ자로 구부린 쇠막대로 굴렁쇠 뒤쪽을 민다 */}
-          <View style={{ position: 'absolute', left: 150, top: 120, width: 96, height: 5, borderRadius: 2, backgroundColor: '#5b4a35', transform: [{ rotate: '-48deg' }] }} />
-          <View style={{ position: 'absolute', left: 160, top: 152, width: 14, height: 14, borderWidth: 3, borderColor: '#5b4a35', borderRightWidth: 0, borderRadius: 2 }} />
+          <View style={{ position: 'absolute', left: 150, top: 120, width: 96, height: 5, borderRadius: 10, backgroundColor: '#5b4a35', transform: [{ rotate: '-48deg' }] }} />
+          <View style={{ position: 'absolute', left: 160, top: 152, width: 14, height: 14, borderWidth: 3, borderColor: '#5b4a35', borderRightWidth: 0, borderRadius: 10 }} />
           <View style={{ position: 'absolute', left: 60, top: 110, transform: [{ translateX: (100 - q.stab) / 14 * (Math.sin(q.t * 18) > 0 ? 1 : -1) }] }}>
             <HoopRing size={110} spin={q.ang} />
           </View>
@@ -197,7 +197,7 @@ export function HoopSpeedGame({ color, onComplete, targetSec = 14, lives = 3 }) 
             <View style={[st.needle, { top: yOf(q.v) - 3, backgroundColor: color }]} />
           </View>
           <Text style={st.gLabel}>{i18nT('속도')}</Text>
-          <View style={st.stabTrack}><View style={{ width: `${q.stab}%`, height: '100%', backgroundColor: q.stab > 40 ? colors.green : colors.accent, borderRadius: 5 }} /></View>
+          <View style={st.stabTrack}><View style={{ width: `${q.stab}%`, height: '100%', backgroundColor: q.stab > 40 ? colors.green : colors.accent, borderRadius: 14 }} /></View>
           <Text style={st.stabTxt}>{i18nT('균형')}</Text>
         </View>
       </View>
@@ -216,16 +216,16 @@ const st = StyleSheet.create({
   stone: { position: 'absolute', width: 30, height: 48, borderTopLeftRadius: 15, borderTopRightRadius: 15, borderBottomLeftRadius: 4, borderBottomRightRadius: 4 },
   myStone: { position: 'absolute', width: 28, height: 20, borderRadius: 10, borderWidth: 2, borderColor: '#fff' },
   landing: { position: 'absolute', width: 28, height: 28, borderRadius: 14, borderWidth: 3, borderStyle: 'dashed' },
-  dot: { position: 'absolute', width: 6, height: 6, borderRadius: 3, backgroundColor: colors.accent },
+  dot: { position: 'absolute', width: 6, height: 6, borderRadius: 10, backgroundColor: colors.accent },
   note: { position: 'absolute', top: 10, width: '100%', textAlign: 'center', fontSize: 13, fontWeight: '800', color: colors.accent },
   ground: { position: 'absolute', left: 0, right: 0, top: 220, height: 6, backgroundColor: '#8a7a55' },
-  dash: { position: 'absolute', top: 236, width: 30, height: 4, borderRadius: 2, backgroundColor: 'rgba(138,122,85,0.6)' },
+  dash: { position: 'absolute', top: 236, width: 30, height: 4, borderRadius: 10, backgroundColor: 'rgba(138,122,85,0.6)' },
   bigHoop: { position: 'absolute', left: 60, top: 110, width: 110, height: 110, borderRadius: 55, borderWidth: 8, alignItems: 'center', justifyContent: 'center' },
   spoke: { position: 'absolute', width: 94, height: 3 },
   gauge: { position: 'absolute', right: 26, width: 30, borderRadius: 15, backgroundColor: colors.border, overflow: 'hidden' },
-  band: { position: 'absolute', left: 0, right: 0, borderRadius: 4 },
-  needle: { position: 'absolute', left: -2, right: -2, height: 6, borderRadius: 3 },
+  band: { position: 'absolute', left: 0, right: 0, borderRadius: 14 },
+  needle: { position: 'absolute', left: -2, right: -2, height: 6, borderRadius: 10 },
   gLabel: { position: 'absolute', right: 26, top: 16, width: 30, textAlign: 'center', fontSize: 11, fontWeight: '800', color: colors.muted },
-  stabTrack: { position: 'absolute', left: 20, right: 90, bottom: 32, height: 10, borderRadius: 5, backgroundColor: colors.border, overflow: 'hidden' },
+  stabTrack: { position: 'absolute', left: 20, right: 90, bottom: 32, height: 10, borderRadius: 14, backgroundColor: colors.border, overflow: 'hidden' },
   stabTxt: { position: 'absolute', left: 20, bottom: 12, fontSize: 11, fontWeight: '800', color: colors.muted },
 });

@@ -143,10 +143,10 @@ export function Bar({ value, color, height = 10, width = STAGE_W }) {
 
 export const styles = StyleSheet.create({
   wrap: { alignItems: 'center', width: '100%', gap: 10, paddingVertical: 4 },
-  hud: { fontSize: 15, fontWeight: '800', color: colors.ink, textAlign: 'center', backgroundColor: colors.accentSoft, paddingHorizontal: 14, paddingVertical: 6, borderRadius: 3, overflow: 'hidden' },
+  hud: { fontSize: 15, fontWeight: '800', color: colors.ink, textAlign: 'center', backgroundColor: colors.accentSoft, paddingHorizontal: 14, paddingVertical: 6, borderRadius: 10, overflow: 'hidden' },
   hint: { fontSize: 12.5, color: colors.muted, textAlign: 'center', lineHeight: 18, paddingHorizontal: 8 },
-  bigBtn: { minWidth: 200, alignItems: 'center', paddingHorizontal: 30, paddingVertical: 14, borderRadius: 4, borderBottomWidth: 4, borderBottomColor: 'rgba(0,0,0,0.28)' },
+  bigBtn: { minWidth: 200, alignItems: 'center', paddingHorizontal: 30, paddingVertical: 14, borderRadius: 14, borderBottomWidth: 4, borderBottomColor: 'rgba(0,0,0,0.28)' },
   bigBtnText: { color: '#fff', fontWeight: '700', fontSize: 17, letterSpacing: 1 },
-  stage: { width: STAGE_W, height: STAGE_H, borderRadius: 6, borderWidth: 2, borderColor: colors.ink, backgroundColor: colors.paper, overflow: 'hidden', userSelect: 'none' },
-  barTrack: { borderRadius: 8, backgroundColor: colors.border, overflow: 'hidden' },
+  stage: { width: STAGE_W, height: STAGE_H, borderRadius: 14, borderWidth: 2, borderColor: colors.border, backgroundColor: colors.paper, overflow: 'hidden', userSelect: 'none' },
+  barTrack: { borderRadius: 16, backgroundColor: colors.border, overflow: 'hidden' },
 });

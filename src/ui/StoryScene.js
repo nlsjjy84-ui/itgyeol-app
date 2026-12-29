@@ -64,7 +64,7 @@ const styles = StyleSheet.create({
   artBox: {
     width: '100%',
     aspectRatio: 836 / 470,
-    borderRadius: 6,
+    borderRadius: 14,
     overflow: 'hidden',
     borderWidth: 1.5,
     borderColor: colors.border,
@@ -78,7 +78,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(21,27,32,0.78)',
     paddingHorizontal: 10,
     paddingVertical: 4,
-    borderRadius: 3,
+    borderRadius: 10,
   },
   placeText: { color: '#f3efe6', fontSize: 12, fontWeight: '700', letterSpacing: 1 },
   dialogue: { gap: 8, marginTop: 10 },

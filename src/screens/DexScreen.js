@@ -133,7 +133,7 @@ export function PieceDetail({ k, owned, count = 0, onClose, onTransform, onHapch
                   ) : null}
                   {gift ? (
                     <View style={st.giftBox}>
-                      <View style={{ padding: 6, backgroundColor: '#fff', borderRadius: 8 }}>
+                      <View style={{ padding: 6, backgroundColor: '#fff', borderRadius: 16 }}>
                         <QRCode value={gift} size={110} />
                       </View>
                       <View style={{ flex: 1, gap: 6 }}>
@@ -343,7 +343,7 @@ export default function DexScreen({ navigation }) {
             <Text style={[st.chipTxt, { alignSelf: 'center', marginRight: 2 }]}>{t('색으로 찾기')}</Text>
             {PIECE_COLORS.map(([c, hex]) => (
               <Pressable key={c} accessibilityLabel={t(c)} onPress={() => setCol(col === c ? null : c)} style={[st.chip, col === c && st.chipOn, { flexDirection: 'row', alignItems: 'center', gap: 5 }]}>
-                <View style={{ width: 14, height: 14, borderRadius: 7, backgroundColor: hex, borderWidth: 1, borderColor: '#00000033' }} />
+                <View style={{ width: 14, height: 14, borderRadius: 16, backgroundColor: hex, borderWidth: 1, borderColor: '#00000033' }} />
                 <Text style={[st.chipTxt, col === c && st.chipTxtOn]}>{t(c)}</Text>
               </Pressable>
             ))}
@@ -433,7 +433,7 @@ const st = StyleSheet.create({
   storyLine: { fontSize: 14, color: '#1b2227', lineHeight: 21 },
   safe: { flex: 1, backgroundColor: 'transparent' },
   wrap: { padding: 16, paddingBottom: 60, maxWidth: 900, width: '100%', alignSelf: 'center' },
-  progress: { height: 8, borderRadius: 4, backgroundColor: colors.borderSoft, overflow: 'hidden', marginTop: 4 },
+  progress: { height: 8, borderRadius: 14, backgroundColor: colors.borderSoft, overflow: 'hidden', marginTop: 4 },
   progressFill: { height: 8, backgroundColor: colors.hwang },
   tabs: { flexDirection: 'row', gap: 8, marginTop: 12 },
   goals: { gap: 8, paddingTop: 12 },
@@ -442,11 +442,11 @@ const st = StyleSheet.create({
   goalIc: { fontSize: 18, color: '#b9781a' },
   goalName: { fontSize: 13, fontWeight: '700', color: colors.ink, marginTop: 2 },
   goalNote: { fontSize: 11, lineHeight: 15, color: colors.muted, marginTop: 3, height: 45, overflow: 'hidden' },
-  goalBar: { height: 5, borderRadius: 3, backgroundColor: colors.borderSoft, marginTop: 6, overflow: 'hidden' },
+  goalBar: { height: 5, borderRadius: 10, backgroundColor: colors.borderSoft, marginTop: 6, overflow: 'hidden' },
   goalFill: { height: 5, backgroundColor: colors.hwang },
   goalNum: { fontSize: 11, color: colors.ink, marginTop: 3 },
   tab: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: 16, borderWidth: 1, borderColor: colors.border },
-  tabOn: { backgroundColor: colors.ink, borderColor: colors.ink },
+  tabOn: { backgroundColor: colors.ink, borderColor: colors.border },
   tabTxt: { color: colors.ink, fontSize: 14 },
   tabTxtOn: { color: colors.baek, fontWeight: '700' },
   chips: { gap: 6, paddingVertical: 8 },
@@ -459,7 +459,7 @@ const st = StyleSheet.create({
   shadowImg: { tintColor: '#3a3f44', opacity: 0.35 },
   cellName: { fontSize: 11, color: colors.ink, textAlign: 'center', marginTop: 3 },
   dup: { position: 'absolute', right: 5, bottom: 3, fontSize: 11, color: colors.muted },
-  only: { position: 'absolute', left: 4, top: 4, fontSize: 9, color: '#fff', backgroundColor: '#7d1f1b', paddingHorizontal: 4, borderRadius: 5, overflow: 'hidden' },
+  only: { position: 'absolute', left: 4, top: 4, fontSize: 9, color: '#fff', backgroundColor: '#7d1f1b', paddingHorizontal: 4, borderRadius: 14, overflow: 'hidden' },
   empty: { alignItems: 'center', gap: 10, padding: 16, backgroundColor: colors.paper, borderRadius: 14, marginVertical: 10 },
   emptyTxt: { color: colors.ink, fontSize: 15, textAlign: 'center' },
   dim: { flex: 1, backgroundColor: '#000000aa', justifyContent: 'center', padding: 16 },

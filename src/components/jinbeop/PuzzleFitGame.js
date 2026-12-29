@@ -196,7 +196,7 @@ export default function PuzzleFitGame({ positions, color, streak = 0, onSuccess,
 
 const styles = StyleSheet.create({
   wrap: { alignItems: 'center', width: '100%', flex: 1, justifyContent: 'flex-start', paddingTop: 6 },
-  roundText: { fontSize: 14, fontWeight: '800', color: colors.ink, marginBottom: 8, textAlign: 'center', backgroundColor: colors.accentSoft, paddingHorizontal: 14, paddingVertical: 6, borderRadius: 3, overflow: 'hidden' },
+  roundText: { fontSize: 14, fontWeight: '800', color: colors.ink, marginBottom: 8, textAlign: 'center', backgroundColor: colors.accentSoft, paddingHorizontal: 14, paddingVertical: 6, borderRadius: 10, overflow: 'hidden' },
   timerRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -208,7 +208,7 @@ const styles = StyleSheet.create({
   timerTrack: {
     flex: 1,
     height: 8,
-    borderRadius: 4,
+    borderRadius: 14,
     backgroundColor: 'rgba(0,0,0,0.08)',
     overflow: 'hidden',
   },
@@ -221,8 +221,8 @@ const styles = StyleSheet.create({
     position: 'relative',
     backgroundColor: colors.borderSoft,
     borderWidth: 2,
-    borderColor: colors.ink,
-    borderRadius: 6,
+    borderColor: colors.border,
+    borderRadius: 14,
     marginBottom: 14,
     overflow: 'hidden',
   },

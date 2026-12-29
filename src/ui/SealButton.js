@@ -42,16 +42,16 @@ export default function SealButton({ label, onPress, variant = 'seal', style, sm
 }
 
 const styles = StyleSheet.create({
-  wrap: { borderRadius: 5, alignSelf: 'stretch' },
+  wrap: { borderRadius: 999, alignSelf: 'stretch' }, // 2026-12-29: 알약 모양 말랑 버튼
   face: {
-    borderRadius: 4,
-    borderWidth: 1,
+    borderRadius: 999,
+    borderWidth: 0,
     paddingVertical: 14,
     paddingHorizontal: 18,
     alignItems: 'center',
     justifyContent: 'center',
   },
   faceSmall: { paddingVertical: 8, paddingHorizontal: 12 },
-  label: { fontSize: 18, fontWeight: '700', letterSpacing: 1 },
+  label: { fontSize: 20, fontWeight: '700', letterSpacing: 0.5 },
   labelSmall: { fontSize: 14 },
 });

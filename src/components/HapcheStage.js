@@ -199,7 +199,7 @@ export default function HapcheStage({ tl, size = 340, autoPlay = true, onEnd, lo
           return (
             <View
               key={'th' + i}
-              style={{ position: 'absolute', left: th.a.x * k, top: th.a.y * k - 2, width: len, height: 4, borderRadius: 2, backgroundColor: '#f2c75c', opacity: glow, transform: [{ translateX: -len / 2 }, { rotate: `${ang}deg` }, { translateX: len / 2 }] }}
+              style={{ position: 'absolute', left: th.a.x * k, top: th.a.y * k - 2, width: len, height: 4, borderRadius: 10, backgroundColor: '#f2c75c', opacity: glow, transform: [{ translateX: -len / 2 }, { rotate: `${ang}deg` }, { translateX: len / 2 }] }}
             />
           );
         })}
@@ -335,15 +335,15 @@ function Scenery({ kind, a, time, size }) {
 const st = StyleSheet.create({
   stage: { overflow: 'hidden', borderRadius: 18, alignSelf: 'center' },
   wave: { position: 'absolute', left: -20, right: -20, height: 2, backgroundColor: '#ffffff' },
-  star: { position: 'absolute', width: 3, height: 3, borderRadius: 2, backgroundColor: '#fff' },
+  star: { position: 'absolute', width: 3, height: 3, borderRadius: 10, backgroundColor: '#fff' },
   floor: { position: 'absolute', left: 0, right: 0, backgroundColor: '#00000040', borderTopWidth: 1, borderTopColor: '#ffffff22' },
-  case: { position: 'absolute', borderWidth: 1.5, borderColor: '#ffffff1f', backgroundColor: '#ffffff08', borderRadius: 4 },
-  caseTop: { position: 'absolute', left: -4, right: -4, top: -8, height: 8, backgroundColor: '#ffffff18', borderRadius: 2 },
+  case: { position: 'absolute', borderWidth: 1.5, borderColor: '#ffffff1f', backgroundColor: '#ffffff08', borderRadius: 14 },
+  caseTop: { position: 'absolute', left: -4, right: -4, top: -8, height: 8, backgroundColor: '#ffffff18', borderRadius: 10 },
   beam: { position: 'absolute', backgroundColor: '#fff2cc' },
   shadow: { position: 'absolute', backgroundColor: '#00000066' },
   glow: { position: 'absolute', backgroundColor: '#ffd98a' },
   person: { position: 'absolute', backgroundColor: '#00000055' },
-  speed: { position: 'absolute', height: 3, backgroundColor: '#fff3c2', borderRadius: 2 },
+  speed: { position: 'absolute', height: 3, backgroundColor: '#fff3c2', borderRadius: 10 },
   vName: { position: 'absolute', backgroundColor: '#000000aa', borderRadius: 10, paddingHorizontal: 8, paddingVertical: 3 },
   vNameTxt: { color: '#ffd2c8', fontSize: 12, fontWeight: '700' },
   fire: { position: 'absolute', backgroundColor: '#ff8a2a', borderRadius: 999 },
@@ -352,7 +352,7 @@ const st = StyleSheet.create({
   titleBox: { position: 'absolute', top: '3%', left: 10, right: 10, alignItems: 'center' },
   title: { color: '#fff4d6', textAlign: 'center', textShadowColor: '#000', textShadowRadius: 8, textShadowOffset: { width: 0, height: 2 } },
   tag: { position: 'absolute', left: 10, maxWidth: '78%', flexDirection: 'row', alignItems: 'center', backgroundColor: '#000000a8', borderRadius: 14, paddingHorizontal: 8, paddingVertical: 4 },
-  tagSlot: { color: '#1b2227', backgroundColor: '#f0c45a', fontSize: 11, fontWeight: '700', paddingHorizontal: 6, borderRadius: 8, marginRight: 6, overflow: 'hidden' },
+  tagSlot: { color: '#1b2227', backgroundColor: '#f0c45a', fontSize: 11, fontWeight: '700', paddingHorizontal: 6, borderRadius: 16, marginRight: 6, overflow: 'hidden' },
   tagText: { color: '#fff', fontSize: 12, flexShrink: 1 },
   subBox: { position: 'absolute', left: 10, right: 10, bottom: 12, backgroundColor: '#000000b8', borderRadius: 12, paddingHorizontal: 12, paddingVertical: 8 },
   who: { fontSize: 12, fontWeight: '700', marginBottom: 2 },

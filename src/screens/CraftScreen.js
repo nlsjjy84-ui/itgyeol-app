@@ -219,7 +219,7 @@ const st = StyleSheet.create({
   card: { backgroundColor: '#fff', borderRadius: 14, padding: 14, gap: 8, borderWidth: 1, borderColor: '#e6dccb' },
   to: { fontSize: 19, fontWeight: '800', color: '#1d1915' },
   step: { flexDirection: 'row', gap: 8, alignItems: 'flex-start' },
-  tag: { fontSize: 11, fontWeight: '800', color: '#fff', backgroundColor: '#7a6f60', borderRadius: 8, paddingHorizontal: 7, paddingVertical: 2, overflow: 'hidden', minWidth: 62, textAlign: 'center' },
+  tag: { fontSize: 11, fontWeight: '800', color: '#fff', backgroundColor: '#7a6f60', borderRadius: 16, paddingHorizontal: 7, paddingVertical: 2, overflow: 'hidden', minWidth: 62, textAlign: 'center' },
   tagTo: { backgroundColor: '#b9781a' },
   tagGift: { backgroundColor: '#3f7a52' },
   stepTxt: { flex: 1, fontSize: 14, color: '#2a241c', lineHeight: 21 },

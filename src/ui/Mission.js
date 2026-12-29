@@ -166,7 +166,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.accentSoft,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: 4,
+    borderRadius: 14,
     paddingVertical: 10,
     paddingHorizontal: 14,
     marginBottom: 12,
@@ -181,7 +181,7 @@ const styles = StyleSheet.create({
   stepNo: {
     width: 24,
     height: 24,
-    borderRadius: 3,
+    borderRadius: 10,
     backgroundColor: colors.ink,
     alignItems: 'center',
     justifyContent: 'center',

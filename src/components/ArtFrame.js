@@ -63,13 +63,13 @@ export default function ArtFrame({ children, size = 220, seal = '잇결' }) {
 }
 
 const styles = StyleSheet.create({
-  outer: { alignSelf: 'center', borderWidth: 3, borderColor: colors.ink, backgroundColor: colors.paper, borderRadius: 3, padding: 5 },
+  outer: { alignSelf: 'center', borderWidth: 3, borderColor: colors.border, backgroundColor: colors.paper, borderRadius: 10, padding: 5 },
   inner: { borderWidth: 1.5, borderColor: colors.accent, paddingVertical: 8, paddingHorizontal: 6, alignItems: 'center', gap: 6 },
   bandWrap: { alignItems: 'center' },
   artArea: { alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center', paddingVertical: 14, backgroundColor: '#f1e7cf', overflow: 'hidden' },
   cloudRow: { position: 'absolute', top: 0, left: 0, right: 0, alignItems: 'center' },
   artCenter: { alignItems: 'center', justifyContent: 'center' },
   sealWrap: { position: 'absolute', right: 8, bottom: 8 },
-  seal: { width: 38, height: 38, backgroundColor: colors.accent, borderRadius: 3, alignItems: 'center', justifyContent: 'center', transform: [{ rotate: '-6deg' }], borderWidth: 1, borderColor: colors.accentDeep, opacity: 0.92 },
+  seal: { width: 38, height: 38, backgroundColor: colors.accent, borderRadius: 10, alignItems: 'center', justifyContent: 'center', transform: [{ rotate: '-6deg' }], borderWidth: 1, borderColor: colors.accentDeep, opacity: 0.92 },
   sealText: { color: colors.baek, fontSize: 18, lineHeight: 20, textAlign: 'center' },
 });

@@ -188,7 +188,7 @@ const SPIRAL_DOT_SIZE = 20;
 
 const styles = StyleSheet.create({
   wrap: { alignItems: 'center', width: '100%', flex: 1, justifyContent: 'flex-start', paddingTop: 6 },
-  roundText: { fontSize: 14, fontWeight: '800', color: colors.ink, marginBottom: 10, textAlign: 'center', backgroundColor: colors.accentSoft, paddingHorizontal: 14, paddingVertical: 6, borderRadius: 3, overflow: 'hidden' },
+  roundText: { fontSize: 14, fontWeight: '800', color: colors.ink, marginBottom: 10, textAlign: 'center', backgroundColor: colors.accentSoft, paddingHorizontal: 14, paddingVertical: 6, borderRadius: 10, overflow: 'hidden' },
   line: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -200,7 +200,7 @@ const styles = StyleSheet.create({
   person: {
     width: PERSON_SIZE,
     height: PERSON_SIZE,
-    borderRadius: 4,
+    borderRadius: 14,
     backgroundColor: colors.paper,
     borderWidth: 1.5,
     borderColor: colors.border,
@@ -212,7 +212,7 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: 300,
     height: 8,
-    borderRadius: 4,
+    borderRadius: 14,
     backgroundColor: 'rgba(0,0,0,0.08)',
     overflow: 'hidden',
     marginBottom: 12,
@@ -225,8 +225,8 @@ const styles = StyleSheet.create({
     position: 'relative',
     backgroundColor: colors.borderSoft,
     borderWidth: 2,
-    borderColor: colors.ink,
-    borderRadius: 4,
+    borderColor: colors.border,
+    borderRadius: 14,
     marginBottom: 10,
   },
   spiralDot: {
@@ -253,6 +253,6 @@ const styles = StyleSheet.create({
   },
   flashMiss: { fontSize: 12.5, fontWeight: '800', color: colors.accent, marginBottom: 8, textAlign: 'center' },
   hint: { fontSize: 11, color: colors.muted, fontWeight: '600', textAlign: 'center' },
-  bigBtn: { minWidth: 200, alignItems: 'center', paddingHorizontal: 30, paddingVertical: 14, borderRadius: 4, borderBottomWidth: 4, borderBottomColor: 'rgba(0,0,0,0.28)' },
+  bigBtn: { minWidth: 200, alignItems: 'center', paddingHorizontal: 30, paddingVertical: 14, borderRadius: 14, borderBottomWidth: 4, borderBottomColor: 'rgba(0,0,0,0.28)' },
   bigBtnText: { color: '#fff', fontWeight: '700', fontSize: 17, letterSpacing: 1 },
 });

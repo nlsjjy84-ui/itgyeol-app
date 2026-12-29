@@ -309,7 +309,7 @@ function SwapBack({ got, owned, from }) {
     return (
       <View style={st.swap}>
         <Text style={st.swapH}>{t('답례 유물을 보낼 준비가 됐어요')}</Text>
-        <View style={{ padding: 6, backgroundColor: '#fff', borderRadius: 8, alignSelf: 'center' }}>
+        <View style={{ padding: 6, backgroundColor: '#fff', borderRadius: 16, alignSelf: 'center' }}>
           <QRCode value={back.url} size={120} />
         </View>
         <Text style={st.small}>{from ? t('이 QR이나 링크를 {a} 님에게 보내면 「{b}」 유물이 건너가요.', { a: from, b: pieceName(PIECE_BY_K[back.k]) }) : t('이 QR이나 링크를 친구에게 보내면 「{b}」 유물이 건너가요.', { b: pieceName(PIECE_BY_K[back.k]) })}</Text>
@@ -348,9 +348,9 @@ function SwapBack({ got, owned, from }) {
 }
 
 const st = StyleSheet.create({
-  reason: { fontSize: 15, fontWeight: '700', color: '#7a4b12', textAlign: 'center', marginTop: 6, marginBottom: 4, backgroundColor: '#fbf1dc', paddingHorizontal: 12, paddingVertical: 8, borderRadius: 8 },
+  reason: { fontSize: 15, fontWeight: '700', color: '#7a4b12', textAlign: 'center', marginTop: 6, marginBottom: 4, backgroundColor: '#fbf1dc', paddingHorizontal: 12, paddingVertical: 8, borderRadius: 16 },
   mile: { height: 220, alignItems: 'center', justifyContent: 'center', marginTop: 8 },
-  mileDot: { position: 'absolute', width: 16, height: 16, borderRadius: 8, borderWidth: 1, borderColor: '#1b2227' },
+  mileDot: { position: 'absolute', width: 16, height: 16, borderRadius: 16, borderWidth: 1, borderColor: '#1b2227' },
   mileRing: { width: 130, height: 130, borderRadius: 65, borderWidth: 8, borderColor: '#c8982b', backgroundColor: '#b3322b', alignItems: 'center', justifyContent: 'center' },
   mileN: { fontSize: 46, fontWeight: '800', color: '#fcfdfc', lineHeight: 52 },
   mileT: { fontSize: 15, color: '#fcfdfc', fontWeight: '700' },
@@ -373,12 +373,12 @@ const st = StyleSheet.create({
   card: { backgroundColor: colors.paper, borderRadius: 14, borderWidth: 3, padding: 8, paddingTop: 0, overflow: 'hidden' },
   rareBand: { marginHorizontal: -8, marginBottom: 6, paddingVertical: 3, flexDirection: 'row', justifyContent: 'center', gap: 6 },
   rareTxt: { fontSize: 11, color: '#1b2227', fontWeight: '700' },
-  newTxt: { fontSize: 11, color: '#fff', fontWeight: '700', backgroundColor: '#b3322b', paddingHorizontal: 5, borderRadius: 6, overflow: 'hidden' },
+  newTxt: { fontSize: 11, color: '#fff', fontWeight: '700', backgroundColor: '#b3322b', paddingHorizontal: 5, borderRadius: 14, overflow: 'hidden' },
   cardName: { fontSize: 13, color: colors.ink, fontWeight: '700', marginTop: 6, lineHeight: 17 },
   cardMeta: { fontSize: 11, color: colors.muted, marginTop: 2 },
   cardMean: { fontSize: 11, color: '#5f574c', lineHeight: 15, marginTop: 4 },
   slotRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 4, marginTop: 6 },
-  slotChip: { fontSize: 10, color: colors.ink, backgroundColor: colors.accentSoft, paddingHorizontal: 5, paddingVertical: 1, borderRadius: 6, overflow: 'hidden' },
+  slotChip: { fontSize: 10, color: colors.ink, backgroundColor: colors.accentSoft, paddingHorizontal: 5, paddingVertical: 1, borderRadius: 14, overflow: 'hidden' },
   btns: { gap: 10, marginTop: 18 },
   series: { marginTop: 16, width: '100%', maxWidth: 420, backgroundColor: '#20303c', borderRadius: 14, padding: 12, gap: 2 },
   onDark: { color: '#c8d3d8', textAlign: 'left' },

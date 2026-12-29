@@ -66,7 +66,7 @@ export default function RelicHome({ navigation }) {
 const st = StyleSheet.create({
   streak: { alignItems: 'center', gap: 4, marginBottom: 4 },
   dots: { flexDirection: 'row', gap: 6 },
-  dot: { width: 14, height: 14, borderRadius: 7, borderWidth: 2, borderColor: '#e0a43a' },
+  dot: { width: 14, height: 14, borderRadius: 16, borderWidth: 2, borderColor: '#e0a43a' },
   dotOn: { backgroundColor: '#e0a43a' },
   dotToday: { transform: [{ scale: 1.25 }] },
   streakTxt: { fontSize: 13, color: colors.ink, textAlign: 'center' },

@@ -236,7 +236,7 @@ const st = StyleSheet.create({
   hallSub: { fontSize: 13, color: 'rgba(255,255,255,0.9)', marginTop: 2 },
   hallPct: { fontSize: 18, color: '#fff', fontWeight: '800', marginTop: 8 },
   hallCnt: { fontSize: 13, color: '#fff', fontWeight: '700', marginTop: 8 },
-  bar: { height: 6, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.3)', marginTop: 6, overflow: 'hidden' },
+  bar: { height: 6, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.3)', marginTop: 6, overflow: 'hidden' },
   barIn: { height: 6, backgroundColor: '#fff' },
   closed: { fontSize: 15, color: '#7a6f60' },
   lb: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: '#14110e', alignItems: 'center', justifyContent: 'center', padding: 16 },

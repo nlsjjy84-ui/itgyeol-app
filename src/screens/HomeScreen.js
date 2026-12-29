@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import QRCode from 'react-native-qrcode-svg';
 import { SITE_URL } from '../utils/carry';
-import { View, StyleSheet, Pressable, SafeAreaView, ScrollView, useWindowDimensions } from 'react-native';
+import { View, StyleSheet, Pressable, SafeAreaView, ScrollView, useWindowDimensions, Image } from 'react-native';
 import Text from '../ui/Text';
 import MascotDuo from '../components/MascotDuo';
 import OhangPicker from '../components/OhangPicker';
@@ -145,12 +145,16 @@ export default function HomeScreen({ navigation, route }) {
           <ThemeToggle />
         </View>
       </View>
-      <View style={{ alignItems: 'center', marginTop: 6 }}>
-        <CloudBand width={260} />
+      {/* 2026-12-29: 풍이가 먼저 말을 건다(아이·외국인도 무엇을 하는 앱인지 바로 알게) */}
+      <View style={styles.hello}>
+        <Image source={require('../../assets/characters/pung_cut.png')} style={styles.helloImg} resizeMode="contain" />
+        <View style={styles.bubble}>
+          <Text style={styles.bubbleText}>
+            {t('안녕! 나는 풍이야. 한 판 놀면 진짜 박물관 유물을 줄게')} 🎁
+          </Text>
+          <Text style={styles.bubbleSub}>{t('손끝으로 만나는 여섯 가지 전통 — 보고 끝나지 않고, 직접 만들어봅니다.')}</Text>
+        </View>
       </View>
-      <Text style={styles.subtitle}>
-        {t('손끝으로 만나는 여섯 가지 전통 — 보고 끝나지 않고, 직접 만들어봅니다.')}
-      </Text>
       {carried ? (
         <Pressable onPress={() => { play('stamp'); navigation.navigate('Museum'); }}>
           <Frame accent={colors.green} style={{ marginTop: 14 }}>
@@ -302,9 +306,14 @@ const styles = StyleSheet.create({
   carryTitle: { fontSize: 15, fontWeight: '800', color: colors.ink },
   carryText: { fontSize: 12.5, color: colors.muted, marginTop: 4, lineHeight: 18 },
   kioskRow: { flexDirection: 'row', alignItems: 'center', gap: 14 },
-  kioskQr: { padding: 6, backgroundColor: '#ffffff', borderRadius: 3 },
+  hello: { flexDirection: 'row', alignItems: 'flex-end', gap: 10, marginTop: 14 },
+  helloImg: { width: 78, height: 92 },
+  bubble: { flex: 1, backgroundColor: colors.paper, borderRadius: 22, borderBottomLeftRadius: 6, paddingVertical: 12, paddingHorizontal: 14, borderWidth: 1, borderColor: colors.borderSoft },
+  bubbleText: { fontSize: 16, fontWeight: '700', color: colors.ink, lineHeight: 23 },
+  bubbleSub: { fontSize: 12.5, color: colors.muted, marginTop: 4, lineHeight: 18 },
+  kioskQr: { padding: 6, backgroundColor: '#ffffff', borderRadius: 10 },
   exploreRow: { flexDirection: 'row', gap: 8, justifyContent: 'space-between', marginTop: 4, marginBottom: 10, flexWrap: 'wrap' },
-  exploreBtn: { width: '48.5%', flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, paddingVertical: 10, borderRadius: 4, borderWidth: 1.5, borderBottomWidth: 3, borderColor: colors.ink, backgroundColor: colors.paper },
+  exploreBtn: { width: '48.5%', flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, paddingVertical: 10, borderRadius: 14, borderWidth: 1.5, borderBottomWidth: 3, borderColor: colors.border, backgroundColor: colors.paper },
   exploreIcon: { fontSize: 24, color: colors.accent, lineHeight: 28, width: 26, textAlign: 'center' },
   exploreTxt: { flex: 1, fontSize: 13, fontWeight: '700', color: colors.ink, lineHeight: 18 },
   matRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
@@ -313,7 +322,7 @@ const styles = StyleSheet.create({
   logo: { fontSize: 54, color: colors.accent, lineHeight: 60 },
   cardFrame: { marginBottom: 12 },
   cardRow: { flexDirection: 'row', alignItems: 'center', gap: 14 },
-  hanja: { width: 60, height: 60, borderRadius: 4, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: colors.accentDeep, transform: [{ rotate: '-3deg' }] },
+  hanja: { width: 60, height: 60, borderRadius: 14, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: colors.accentDeep, transform: [{ rotate: '-3deg' }] },
   hanjaText: { color: colors.baek, fontSize: 38, lineHeight: 46 },
   safe: { flex: 1, backgroundColor: 'transparent' },
   scrollContent: { paddingHorizontal: 22, paddingTop: 28, paddingBottom: 32 },
@@ -325,8 +334,8 @@ const styles = StyleSheet.create({
   cardWhyTag: { fontWeight: '800', color: '#8a6a3b' },
   hallRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 6 },
   hallTag: { fontSize: 12, fontWeight: '800', minWidth: 96 },
-  hallBar: { flex: 1, height: 6, borderRadius: 3, backgroundColor: '#e6dccb', overflow: 'hidden' },
-  hallBarIn: { height: 6, borderRadius: 3 },
+  hallBar: { flex: 1, height: 6, borderRadius: 10, backgroundColor: '#e6dccb', overflow: 'hidden' },
+  hallBarIn: { height: 6, borderRadius: 10 },
   mascotIntro: {
     flexDirection: 'row',
     alignItems: 'center',
