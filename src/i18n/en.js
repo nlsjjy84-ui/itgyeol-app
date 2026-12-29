@@ -3,6 +3,10 @@
 // Game screens and mission details come in phase 2.
 
 const ui = {
+  "홀수 글자 채우기": "Filling an odd number of letters",
+  "고르게": "Even",
+  "첫 글자 길게": "Long first letter",
+  "도장집에서는 세 글자 이름이면 성을 길게 새기고 이름을 옆에 새겨 빈칸 없이 채워요.": "For three-letter names, seal shops carve the family name long and the given name beside it, so no square is left empty.",
   "「인(印)」 붙이기": "Add 「인 (seal)」",
   "이름만": "Name only",
   "「{p0}인」으로": "As 「{p0}인」",
