@@ -1,7 +1,7 @@
 // 「내 도장 만들어 찍기」 — 한글 조합과 찍힌 자국 판정
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { compose, judgePrint, CHO, JUNG, JONG, decompose, parseWord, wordOf, MAX_LETTERS, sealRows, suggestSize, SIZES_CM } from '../src/utils/stamp.js';
+import { compose, judgePrint, CHO, JUNG, JONG, decompose, parseWord, wordOf, MAX_LETTERS, sealRows, suggestSize, SIZES_PUN } from '../src/utils/stamp.js';
 
 test('한글 조합: 초성·중성·종성 번호로 바른 글자', () => {
   assert.equal(compose(0, 0, 0), '가');
@@ -85,7 +85,7 @@ test('도장면 줄 나누기: 세 자까지 한 줄, 넷부터 두 줄(글자 �
   for (const w of ['크리스토퍼', '가나다라마바사', '알렉산드라']) assert.equal(sealRows(w).join(''), w);
 });
 
-test('추천 크기: 글자가 많을수록 크게, 고를 수 있는 크기 안에서', () => {
-  assert.deepEqual([1, 2, 3, 4, 5, 6, 7, 8].map(suggestSize), [2, 2, 2.5, 2.5, 3, 3, 3.5, 3.5]);
-  for (let n = 1; n <= 8; n += 1) assert.ok(SIZES_CM.includes(suggestSize(n)));
+test('추천 크기(푼): 기본 7~8푼, 아주 긴 이름만 10푼, 고를 수 있는 크기 안에서', () => {
+  assert.deepEqual([1, 2, 3, 4, 5, 6, 7, 8].map(suggestSize), [7, 7, 7, 8, 8, 8, 10, 10]);
+  for (let n = 1; n <= 8; n += 1) assert.ok(SIZES_PUN.includes(suggestSize(n)));
 });

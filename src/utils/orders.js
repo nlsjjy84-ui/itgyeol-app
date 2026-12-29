@@ -5,7 +5,7 @@
 // 흐름: 결제 완료 → 업체에 전달(제작 사양서·출력 파일) → 만드는 중 → 받을 준비(굿즈숍 수령 / 발송)
 // 취소: 맞춤 제작품이라 업체가 만들기 시작하기 전까지만 전액 취소된다. 결제 전에 이 점을 알리고 동의를 받는다
 //       (전자상거래법 제17조 제2항, 같은 법 시행령 제21조 — 주문에 따라 개별 생산되는 재화).
-import { PRICES, orderTotal, orderItems, orderNumber } from './order.js';
+import { orderTotal, orderItems, orderNumber, priceOf } from './order.js';
 
 /** 택배비(가정값) — 굿즈숍에서 찾으면 0원 */
 export const SHIP_FEE = 3500;
@@ -24,9 +24,9 @@ const pad = (n) => String(n).padStart(2, '0');
 const ymd = (d) => `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}`;
 
 /** 결제 직전 금액: 물건 합계 + 택배비 */
-export function payQuote(pick, how) {
+export function payQuote(pick, how, over) {
   const items = orderItems(pick);
-  const goods = orderTotal(pick);
+  const goods = orderTotal(pick, over);
   const ship = how === 'post' && goods > 0 ? SHIP_FEE : 0;
   return { items, goods, ship, total: goods + ship };
 }
@@ -35,8 +35,8 @@ export function payQuote(pick, how) {
  * 결제(모의)하고 주문을 만든다. 결제가 끝나면 바로 업체에 전달된다(사양서·출력 파일을 함께 넘김).
  * spec: 이 작품의 제작 사양서 글(없으면 null). seq: 같은 작품의 몇 번째 주문인지(주문 번호 꼬리).
  */
-export function placeOrder({ code, pick, how, method, agreed, spec = null, seq = 1, now = Date.now() }) {
-  const q = payQuote(pick, how);
+export function placeOrder({ code, pick, how, method, agreed, spec = null, seq = 1, now = Date.now(), prices = null }) {
+  const q = payQuote(pick, how, prices);
   if (!q.items.length) return { error: 'EMPTY' };
   if (!agreed) return { error: 'NOT_AGREED' };
   if (!METHODS[method]) return { error: 'NO_METHOD' };
@@ -47,7 +47,7 @@ export function placeOrder({ code, pick, how, method, agreed, spec = null, seq =
     order: {
       no,
       code,
-      items: q.items.map((k) => ({ key: k, price: PRICES[k] })),
+      items: q.items.map((k) => ({ key: k, price: priceOf(k, prices) })),
       goods: q.goods,
       ship: q.ship,
       total: q.total,

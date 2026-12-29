@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { PRICES, orderTotal, orderItems, orderNumber, comma, productKey } from '../src/utils/order.js';
+import { PRICES, orderTotal, orderItems, orderNumber, comma, productKey, stampPrice, STAMP_SIZES, priceOf } from '../src/utils/order.js';
 import { nextExhibit, cleanExhibit } from '../src/utils/exhibit.js';
 import { countWorks } from '../src/utils/works.js';
 import { packJourney, unpackJourney, carryUrl, mergeAttempts, mergeLog, b64encode, b64decode, SITE_URL } from '../src/utils/carry.js';
@@ -223,4 +223,28 @@ test('주문에 붙는 사양서의 주문 번호는 이 주문 번호로 바뀐
   const { order } = placeOrder({ code: 'ZZ99', pick: { keyring: true }, how: 'shop', method: 'card', agreed: true, spec: '잇결 제작 사양서\n주문 번호: ITGYEOL-JH-ZZ99\n물건: 키링' , seq: 2 });
   assert.match(order.spec, /주문 번호: ITG-ZZ99-2/);
   assert.doesNotMatch(order.spec, /ITGYEOL-JH/);
+});
+
+test('낙관 도장 크기별 값: 7푼이 예전 값 20,000원 그대로, 클수록 비싸고, 없는 크기는 7푼 값', () => {
+  assert.deepEqual(STAMP_SIZES.map(stampPrice), [17000, 18500, 20000, 22000, 26000]);
+  assert.equal(stampPrice(7), PRICES.stamp);
+  assert.equal(stampPrice(99), 20000);
+  for (let i = 1; i < STAMP_SIZES.length; i += 1) assert.ok(stampPrice(STAMP_SIZES[i]) > stampPrice(STAMP_SIZES[i - 1]));
+});
+
+test('작품마다 다른 값(over)이 합계에 들어가고, 없는 물건은 기본값', () => {
+  assert.equal(priceOf('stamp', { stamp: 26000 }), 26000);
+  assert.equal(priceOf('photo', { stamp: 26000 }), 4000);
+  assert.equal(orderTotal({ stamp: true, photo: true }, { stamp: 26000 }), 30000);
+  assert.equal(orderTotal({ stamp: true }), 20000);
+});
+
+test('주문서: 크기를 고른 도장 값이 결제 금액과 주문 항목에 그대로 들어간다', async () => {
+  const { placeOrder, payQuote } = await import('../src/utils/orders.js');
+  assert.equal(payQuote({ stamp: true }, 'shop', { stamp: 26000 }).total, 26000);
+  const r = placeOrder({ code: 'stamp-x', pick: { stamp: true }, how: 'shop', method: 'card', agreed: true, prices: { stamp: 26000 } });
+  assert.equal(r.order.total, 26000);
+  assert.deepEqual(r.order.items, [{ key: 'stamp', price: 26000 }]);
+  const plain = placeOrder({ code: 'stamp-y', pick: { stamp: true }, how: 'shop', method: 'card', agreed: true });
+  assert.equal(plain.order.total, 20000);
 });

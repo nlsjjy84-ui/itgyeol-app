@@ -5,7 +5,8 @@ import SealButton from '../ui/SealButton';
 import { colors } from '../theme';
 import { play } from '../utils/sound';
 import { t as i18nT } from '../i18n';
-import { CHO, JUNG, JONG, compose, judgePrint, INK_ZONE, PRESS_ZONE, parseWord, wordOf, MAX_LETTERS, sealRows, SIZES_CM, suggestSize } from '../utils/stamp';
+import { CHO, JUNG, JONG, compose, judgePrint, INK_ZONE, PRESS_ZONE, parseWord, wordOf, MAX_LETTERS, sealRows, SIZES_PUN, suggestSize } from '../utils/stamp';
+import { stampPrice, comma } from '../utils/order';
 import TakeHome from './TakeHome';
 import { useJourney } from '../context/JourneyContext';
 import { useNavigation } from '@react-navigation/native';
@@ -78,7 +79,7 @@ function Row({ items, value, onPick, wide }) {
 }
 
 // 도장 글자 묶음: 가로(row)는 줄을 위→아래로, 세로(col)는 기둥을 오른쪽→왼쪽으로(옛 낙관 읽는 순서)
-const BOX = { 2: 110, 2.5: 126, 3: 142, 3.5: 156 }; // 화면 속 도장 크기(px) — 실제 크기가 커지면 화면에서도 크게
+const BOX = { 5: 100, 6: 108, 7: 118, 8: 130, 10: 152 }; // 화면 속 도장 크기(px, 푼별) — 실제로 크면 화면에서도 크게
 function Glyphs({ groups, layout, box, style }) {
   const inner = box * 0.8;
   const most = Math.max(1, ...groups.map((g) => Array.from(g).length));
@@ -152,9 +153,9 @@ export default function StampPlay({ onDone }) {
   const n = Array.from(glyph).length;
   const groups = sealRows(glyph);
   const recSize = suggestSize(n);
-  const sizeCm = pickedSize || recSize;
-  const box = BOX[sizeCm] || 110;
-  const cm = String(sizeCm);
+  const sizePun = pickedSize || recSize;
+  const box = BOX[sizePun] || 118;
+  const price = stampPrice(sizePun);
   const round = shape === 'round';
 
   const inkHold = useHold((x) => {
@@ -170,7 +171,7 @@ export default function StampPlay({ onDone }) {
     if (r.ok) {
       setOrdering(false);
       play('stamp');
-      onDone && onDone({ mistakes: mistakes.current, glyph, shape, layout, sizeCm, clarity: r.clarity });
+      onDone && onDone({ mistakes: mistakes.current, glyph, shape, layout, sizePun, clarity: r.clarity });
     } else {
       mistakes.current += 1;
       play('fail');
@@ -188,7 +189,7 @@ export default function StampPlay({ onDone }) {
 
   const why = result && result.why;
   // 주문 번호용 이름: 글자 + 이번에 찍힌 자국(우연 값) — 같은 자국이면 같은 주문으로 묶인다
-  const code = result && result.ok ? `stamp-${Array.from(glyph).map((c) => c.charCodeAt(0).toString(16)).join('')}-${shape}-${layout}-${sizeCm}-${Math.floor(seed.current * 1e6)}` : null;
+  const code = result && result.ok ? `stamp-${Array.from(glyph).map((c) => c.charCodeAt(0).toString(16)).join('')}-${shape}-${layout}-${sizePun}p-${Math.floor(seed.current * 1e6)}` : null;
   const msg = !result ? '' : result.ok
     ? i18nT('세상에 하나뿐인 내 도장 자국이에요! 이 모양 그대로 낙관 도장 굿즈로 만들 수 있어요.')
     : why === 'faint' ? i18nT('먹이 모자라 흐리게 찍혔어요. 인주를 조금 더 오래 눌러 봐요.')
@@ -286,13 +287,14 @@ export default function StampPlay({ onDone }) {
           </View>
           <Text style={st.lab}>{i18nT('도장 크기 (한 변)')}</Text>
           <View style={st.row}>
-            {SIZES_CM.map((c) => (
-              <Pressable key={c} onPress={() => { play('tap'); setPickedSize(c); }} style={[st.shapeBtn, sizeCm === c && st.jamoOn]}>
-                <Text style={[st.jamoTxt, { fontSize: 15 }, sizeCm === c && { color: '#fff' }]}>{`${c}cm`}{c === recSize ? ` · ${i18nT('추천')}` : ''}</Text>
+            {SIZES_PUN.map((c) => (
+              <Pressable key={c} onPress={() => { play('tap'); setPickedSize(c); }} style={[st.sizeBtn, sizePun === c && st.jamoOn]}>
+                <Text style={[st.jamoTxt, { fontSize: 15 }, sizePun === c && { color: '#fff' }]}>{i18nT('{p0}푼', { p0: c })}{c === recSize ? ` · ${i18nT('추천')}` : ''}</Text>
+                <Text style={[st.sizeSub, sizePun === c && { color: '#fff' }]}>{`${c * 3}mm · ${comma(stampPrice(c))}${i18nT('원')}`}</Text>
               </Pressable>
             ))}
           </View>
-          <Text style={st.note}>{i18nT('{p0}글자라 {p1}cm를 추천해요. 글자가 많을수록 크게 해야 찍었을 때 또렷해요.', { p0: n, p1: String(recSize) })}</Text>
+          <Text style={st.note}>{i18nT('{p0}글자라 {p1}푼({p2}mm)을 추천해요. 막도장은 보통 4~6푼이고, 글자가 많을수록 크게 해야 찍었을 때 또렷해요.', { p0: n, p1: recSize, p2: recSize * 3 })}</Text>
           <Text style={st.note}>{i18nT('도장에는 거울에 비친 모양으로 새겨요. 찍으면 바로 읽혀요.')}</Text>
           <SealButton label={i18nT('「{p0}」 새기기', { p0: glyph })} onPress={() => { play('clankWood'); setStep('ink'); }} />
         </>
@@ -329,9 +331,10 @@ export default function StampPlay({ onDone }) {
                   shapeLabel={round ? i18nT('「{p0}」 동그란 낙관 도장', { p0: glyph }) : i18nT('「{p0}」 낙관 도장', { p0: glyph })}
                   product="stamp"
                   printable
-                  desc={{ stamp: i18nT('방금 찍은 「{p0}」 그대로, 도장면 {p1}cm 도장으로 만들어요. 도장면은 거울 글자라 찍으면 바로 읽혀요. 인주 한 통이 함께 가요.', { p0: glyph, p1: cm }) }}
+                  prices={{ stamp: price }}
+                  desc={{ stamp: i18nT('방금 찍은 「{p0}」 그대로, {p1}푼({p2}mm) 도장으로 만들어요. 도장면은 거울 글자라 찍으면 바로 읽혀요. 인주 한 통이 함께 가요.', { p0: glyph, p1: sizePun, p2: sizePun * 3 }) }}
                   entry={(exhibit || []).find((e) => e.code === code) || null}
-                  onExhibit={(patch) => setExhibit && setExhibit(code, patch ? { ...patch, glyph, shape, layout, sizeCm } : null)}
+                  onExhibit={(patch) => setExhibit && setExhibit(code, patch ? { ...patch, glyph, shape, layout, sizePun } : null)}
                   onHall={() => navigation && navigation.navigate('Exhibit')}
                 />
               </View>
@@ -378,6 +381,8 @@ const st = StyleSheet.create({
   letterAdd: { borderStyle: 'dashed' },
   letterAddTxt: { fontSize: 14, fontWeight: '700', color: colors.muted },
   shapeBtn: { flexDirection: 'row', alignItems: 'center', gap: 8, height: 44, paddingHorizontal: 16, borderRadius: 16, backgroundColor: colors.paper, borderWidth: 1.5, borderColor: colors.border },
+  sizeBtn: { alignItems: 'center', justifyContent: 'center', minWidth: 86, paddingVertical: 7, paddingHorizontal: 12, borderRadius: 16, backgroundColor: colors.paper, borderWidth: 1.5, borderColor: colors.border },
+  sizeSub: { fontSize: 11.5, color: colors.muted, marginTop: 1 },
   shapeIcon: { width: 20, height: 20, borderRadius: 5, borderWidth: 2.5, borderColor: SEAL },
   note: { fontSize: 12.5, color: colors.muted, lineHeight: 18 },
   pad: { height: 110, borderRadius: 26, backgroundColor: SEAL, alignItems: 'center', justifyContent: 'center' },

@@ -3,6 +3,10 @@
 // Game screens and mission details come in phase 2.
 
 const ui = {
+  "{p0}푼": "{p0} pun",
+  "원": "won",
+  "{p0}글자라 {p1}푼({p2}mm)을 추천해요. 막도장은 보통 4~6푼이고, 글자가 많을수록 크게 해야 찍었을 때 또렷해요.": "With {p0} letters, we recommend {p1} pun ({p2}mm). Everyday name stamps are usually 4–6 pun; more letters need a bigger seal to print clearly.",
+  "방금 찍은 「{p0}」 그대로, {p1}푼({p2}mm) 도장으로 만들어요. 도장면은 거울 글자라 찍으면 바로 읽혀요. 인주 한 통이 함께 가요.": "Exactly the 「{p0}」 you just stamped, made into a {p1} pun ({p2}mm) seal. The face is a mirror letter, so it reads correctly when stamped. Comes with a tin of red ink.",
   "글자 배치": "Letter layout",
   "가로": "Horizontal",
   "세로 (옛 낙관)": "Vertical (classic seal)",

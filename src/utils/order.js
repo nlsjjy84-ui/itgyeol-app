@@ -34,8 +34,22 @@ export function productKey(groupId, itemId) {
   return ['badge', 'keyring', 'stamp', 'sumak', 'bookmark'].includes(groupId) ? groupId : null;
 }
 
-export function orderTotal(pick) {
-  return ORDER_KEYS.reduce((s, k) => s + (pick && pick[k] ? PRICES[k] : 0), 0);
+// over: 이 작품에서만 값이 다른 물건(예: 크기를 고른 낙관 도장 { stamp: 22000 })
+export function priceOf(k, over) {
+  return over && Number.isFinite(over[k]) ? over[k] : PRICES[k];
+}
+
+export function orderTotal(pick, over) {
+  return ORDER_KEYS.reduce((s, k) => s + (pick && pick[k] ? priceOf(k, over) : 0), 0);
+}
+
+// 2026-12-29 낙관 도장 크기(푼)와 값. 도장집에서 쓰는 단위 그대로: 1푼 = 3mm(한 변).
+// 값 = 공임 14,000원 + 재료 6,000원 × (7푼 대비 면적 비율), 500원 단위 반올림 → 7푼이 예전 값 20,000원 그대로.
+// 가정값(현장·업체 견적 때 확인할 값).
+export const STAMP_SIZES = [5, 6, 7, 8, 10];
+export function stampPrice(pun) {
+  const p = STAMP_SIZES.includes(pun) ? pun : 7;
+  return Math.round((14000 + 6000 * (p * p) / 49) / 500) * 500;
 }
 
 export function orderItems(pick) {

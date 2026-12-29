@@ -11,7 +11,7 @@ import { play } from '../utils/sound';
 // 가격은 사업성 검토의 가정값이다. 주문표 → 결제 → 업체 전달 → 제작 → 받기까지 흐름이 이어진다.
 // 웹에서는 토스페이먼츠 테스트 결제창으로 낸다(실제 돈은 나가지 않음, 승인 금액은 서버가 다시 계산).
 // 주문은 잇결 서버에 저장돼 업체 화면·굿즈숍이 다른 기기여도 같이 보인다. 서버가 안 열리면 이 기기에만 두는 모의 결제로 돈다.
-import { PRICES, orderTotal, orderItems, orderNumber, comma, ORDER_KEYS } from '../utils/order';
+import { PRICES, priceOf, orderTotal, orderItems, orderNumber, comma, ORDER_KEYS } from '../utils/order';
 import { SHIP_FEE, STAGES, STAGE_NAME, METHODS, payQuote, placeOrder, cancelable, readyText } from '../utils/orders';
 import { onOrders, submitOrder, cancelOrder } from '../utils/orderStore';
 import { tossKey, startTossPay, onPayNotice, clearPayNotice } from '../utils/tossPay';
@@ -43,7 +43,7 @@ export const COUNTRIES = ['한국', '미국', '중국', '일본', '그 밖의 �
 const DEFAULT_COUNTRY = { ko: '한국', zh: '중국', ja: '일본' };
 
 // entry: 이 작품의 전시 신청(없으면 null). onExhibit(patch) — patch가 null이면 신청 취소.
-export default function TakeHome({ code, shapeLabel, product, printable = true, entry, onExhibit, onHall, spec, onMaker, onSaveFree, freeStatus, desc }) {
+export default function TakeHome({ code, shapeLabel, product, printable = true, entry, onExhibit, onHall, spec, onMaker, onSaveFree, freeStatus, desc, prices = null }) {
   const exhibitOn = !!entry;
   const [pick, setPick] = useState({});
   const [how, setHow] = useState('shop');
@@ -72,7 +72,7 @@ export default function TakeHome({ code, shapeLabel, product, printable = true, 
     setPay(false);
     setPick((p) => ({ ...p, [k]: !p[k] }));
   };
-  const total = orderTotal(pick);
+  const total = orderTotal(pick, prices);
   const chosen = orderItems(pick);
   const orderNo = orderNumber(code);
   const NAMES = {
@@ -110,10 +110,10 @@ export default function TakeHome({ code, shapeLabel, product, printable = true, 
         <Rung free onPress={onSaveFree ? () => { play('tap'); onSaveFree(); } : undefined} title={t('이미지·QR 저장')} price={t('무료')} desc={t('누르면 내 작품 그림이 이 기기에 바로 저장돼요. 아무것도 사지 않아도 돼요.')} />
         <Rung on={pick.photo} onPress={() => toggle('photo')} title={t('깜짝 사진 엽서 2장')} price={won(PRICES.photo)} desc={t('놀이 중 찍어 둔 깜짝 선물 사진(없으면 굿즈숍 사진 기계에서 찍은 사진)을 엽서 크기로 뽑아요.')} />
         {product ? (
-          <Rung on={!!pick[product]} onPress={() => toggle(product)} title={NAMES[product]} price={won(PRICES[product])} desc={(desc && desc[product]) || DESC[product]} />
+          <Rung on={!!pick[product]} onPress={() => toggle(product)} title={NAMES[product]} price={won(priceOf(product, prices))} desc={(desc && desc[product]) || DESC[product]} />
         ) : null}
         {ORDER_KEYS.filter((k) => k !== 'photo' && k !== product && pick[k]).map((k) => (
-          <Rung key={k} on onPress={() => toggle(k)} title={NAMES[k]} price={won(PRICES[k])} desc={t('앞에서 담아 둔 물건이에요. 누르면 빠져요.')} />
+          <Rung key={k} on onPress={() => toggle(k)} title={NAMES[k]} price={won(priceOf(k, prices))} desc={t('앞에서 담아 둔 물건이에요. 누르면 빠져요.')} />
         ))}
       </View>
       <Text style={styles.sub}>
@@ -205,7 +205,7 @@ export default function TakeHome({ code, shapeLabel, product, printable = true, 
           {chosen.map((k) => (
             <View key={k} style={styles.sheetRow}>
               <Text style={styles.sheetItem}>{NAMES[k]}</Text>
-              <Text style={styles.sheetItem}>{won(PRICES[k])}</Text>
+              <Text style={styles.sheetItem}>{won(priceOf(k, prices))}</Text>
             </View>
           ))}
           <View style={[styles.sheetRow, { borderTopWidth: 1, borderTopColor: colors.borderSoft, paddingTop: 6, marginTop: 4 }]}>
@@ -228,7 +228,7 @@ export default function TakeHome({ code, shapeLabel, product, printable = true, 
 
       {/* 결제(모의) — 낼 돈·결제 수단·맞춤 제작 취소 기준을 보여 주고 동의를 받는다 */}
       {sheet && pay && total > 0 ? (() => {
-        const q = payQuote(pick, how);
+        const q = payQuote(pick, how, prices);
         return (
           <Frame style={{ marginTop: 12, alignSelf: 'stretch' }}>
             <Text style={styles.payTitle}>{t('결제 전에 확인해 주세요')}</Text>
@@ -258,7 +258,7 @@ export default function TakeHome({ code, shapeLabel, product, printable = true, 
                 if (!agreed) { play('tap'); setHint(t('위 (필수) 확인 칸을 눌러 주세요. 확인해야 결제할 수 있어요.')); return; }
                 setHint('');
                 const m = how === 'post' && method === 'counter' ? 'card' : method;
-                const r = placeOrder({ code, pick, how, method: m, agreed, spec: product && pick[product] ? spec || null : null, seq: orders.length + 1 });
+                const r = placeOrder({ code, pick, how, method: m, agreed, spec: product && pick[product] ? spec || null : null, seq: orders.length + 1, prices });
                 if (r.error) return;
                 play('stamp');
                 clearPayNotice();

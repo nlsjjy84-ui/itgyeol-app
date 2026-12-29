@@ -74,15 +74,14 @@ export function sealRows(word) {
   return [ch.slice(0, top).join(''), ch.slice(top).join('')];
 }
 
-// 2026-12-29 크기·배치: 글자 수에 맞춰 추천하고, 사용자가 바꿀 수 있다
-export const SIZES_CM = [2, 2.5, 3, 3.5]; // 도장면 한 변(cm)
-export const LAYOUTS = ['row', 'col']; // 가로(왼쪽→오른쪽, 위→아래) · 세로(옛 낙관: 오른쪽 줄부터 위→아래)
+// 2026-12-29 크기: 도장집 단위 「푼」(1푼 = 3mm, 한 변). 막도장은 4~6푼, 낙관·사각 도장은 10푼 이상도 쓴다.
+// 기본은 7~8푼(장주영 결정). 글자 수에 맞춰 추천하고, 사용자가 바꿀 수 있다. 값은 order.js stampPrice.
+export const SIZES_PUN = [5, 6, 7, 8, 10];
+export const LAYOUTS = ['row', 'col']; // 가로 · 세로(옛 낙관: 오른쪽 줄부터 위→아래)
 
-// 글자 수에 맞는 추천 크기: 1~2자 2cm · 3~4자 2.5cm · 5~6자 3cm · 7~8자 3.5cm
+// 추천 크기: 1~3자 7푼(21mm) · 4~6자 8푼(24mm) · 7~8자 10푼(30mm — 한 줄 넷이라 이보다 작으면 획이 뭉개짐)
 export function suggestSize(n) {
-  if (!(n > 2)) return 2;
-  if (n <= 4) return 2.5;
-  if (n <= 6) return 3;
-  return 3.5;
+  if (!(n > 3)) return 7;
+  if (n <= 6) return 8;
+  return 10;
 }
-
