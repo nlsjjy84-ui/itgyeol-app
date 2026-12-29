@@ -1,11 +1,11 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { View, StyleSheet, Pressable } from 'react-native';
+import { View, StyleSheet, Pressable, TextInput } from 'react-native';
 import Text from '../ui/Text';
 import SealButton from '../ui/SealButton';
 import { colors } from '../theme';
 import { play } from '../utils/sound';
 import { t as i18nT } from '../i18n';
-import { CHO, JUNG, JONG, compose, judgePrint, INK_ZONE, PRESS_ZONE } from '../utils/stamp';
+import { CHO, JUNG, JONG, compose, judgePrint, INK_ZONE, PRESS_ZONE, parseWord, wordOf, MAX_LETTERS } from '../utils/stamp';
 import TakeHome from './TakeHome';
 import { useJourney } from '../context/JourneyContext';
 import { useNavigation } from '@react-navigation/native';
@@ -79,9 +79,11 @@ function Row({ items, value, onPick, wide }) {
 
 export default function StampPlay({ onDone }) {
   const [step, setStep] = useState('carve'); // carve | ink | press | result
-  const [cho, setCho] = useState(18); // ㅎ
-  const [jung, setJung] = useState(0); // ㅏ
-  const [jong, setJong] = useState(4); // ㄴ → 「한」
+  // 2026-12-29 넓힘: 한글 11,172자 · 1~3글자 · 네모/동그라미 — 직접 써도 되고 자모를 골라도 된다
+  const [letters, setLetters] = useState([{ cho: 18, jung: 0, jong: 4 }]); // 「한」
+  const [active, setActive] = useState(0); // 지금 고치는 글자
+  const [typed, setTyped] = useState('한');
+  const [shape, setShape] = useState('square'); // square | round
   const [ink, setInk] = useState(0);
   const [result, setResult] = useState(null);
   const [ordering, setOrdering] = useState(false); // 「이 도장 그대로 굿즈로 받기」를 펼쳤는지
@@ -89,7 +91,40 @@ export default function StampPlay({ onDone }) {
   const navigation = useNavigation();
   const mistakes = useRef(0);
   const seed = useRef(Math.random());
-  const glyph = compose(cho, jung, jong) || '한';
+  const glyph = wordOf(letters) || '한';
+  const cur = letters[Math.min(active, letters.length - 1)];
+  const setLetter = (field, code) => {
+    const next = letters.map((l, i) => (i === Math.min(active, letters.length - 1) ? { ...l, [field]: code } : l));
+    setLetters(next);
+    setTyped(wordOf(next));
+  };
+  const onType = (v) => {
+    setTyped(v);
+    const L = parseWord(v);
+    if (L.length) {
+      setLetters(L);
+      setActive((a) => Math.min(a, L.length - 1));
+    }
+  };
+  const addLetter = () => {
+    if (letters.length >= MAX_LETTERS) return;
+    const next = [...letters, { cho: 11, jung: 0, jong: 0 }]; // 새 글자는 「아」부터
+    setLetters(next);
+    setActive(next.length - 1);
+    setTyped(wordOf(next));
+  };
+  const removeLetter = () => {
+    if (letters.length <= 1) return;
+    const i = Math.min(active, letters.length - 1);
+    const next = letters.filter((_, k) => k !== i);
+    setLetters(next);
+    setActive(Math.max(0, i - 1));
+    setTyped(wordOf(next));
+  };
+  const n = Array.from(glyph).length;
+  const sealSize = n === 1 ? 64 : n === 2 ? 40 : 28;
+  const printSize = n === 1 ? 58 : n === 2 ? 36 : 26;
+  const round = shape === 'round';
 
   const inkHold = useHold((x) => {
     setInk(x);
@@ -104,7 +139,7 @@ export default function StampPlay({ onDone }) {
     if (r.ok) {
       setOrdering(false);
       play('stamp');
-      onDone && onDone({ mistakes: mistakes.current, glyph, clarity: r.clarity });
+      onDone && onDone({ mistakes: mistakes.current, glyph, shape, clarity: r.clarity });
     } else {
       mistakes.current += 1;
       play('fail');
@@ -122,7 +157,7 @@ export default function StampPlay({ onDone }) {
 
   const why = result && result.why;
   // 주문 번호용 이름: 글자 + 이번에 찍힌 자국(우연 값) — 같은 자국이면 같은 주문으로 묶인다
-  const code = result && result.ok ? `stamp-${glyph.charCodeAt(0).toString(16)}-${Math.floor(seed.current * 1e6)}` : null;
+  const code = result && result.ok ? `stamp-${Array.from(glyph).map((c) => c.charCodeAt(0).toString(16)).join('')}-${shape}-${Math.floor(seed.current * 1e6)}` : null;
   const msg = !result ? '' : result.ok
     ? i18nT('세상에 하나뿐인 내 도장 자국이에요! 이 모양 그대로 낙관 도장 굿즈로 만들 수 있어요.')
     : why === 'faint' ? i18nT('먹이 모자라 흐리게 찍혔어요. 인주를 조금 더 오래 눌러 봐요.')
@@ -136,8 +171,8 @@ export default function StampPlay({ onDone }) {
       <View style={st.stage}>
         <View style={st.sealCol}>
           <Text style={st.cap}>{i18nT('내 도장 (거울 글자)')}</Text>
-          <View style={[st.seal, step === 'press' && { borderColor: SEAL }]}>
-            <Text style={[st.sealGlyph, { transform: [{ scaleX: -1 }] }]}>{glyph}</Text>
+          <View style={[st.seal, round && { borderRadius: 55 }, step === 'press' && { borderColor: SEAL }]}>
+            <Text style={[st.sealGlyph, { fontSize: sealSize, lineHeight: sealSize + 10, transform: [{ scaleX: -1 }] }]}>{glyph}</Text>
             {ink > 0 && step !== 'carve' ? <View style={[st.inked, { opacity: Math.min(0.55, ink * 0.5) }]} /> : null}
           </View>
         </View>
@@ -145,11 +180,11 @@ export default function StampPlay({ onDone }) {
           <Text style={st.cap}>{i18nT('종이에 찍힌 모양')}</Text>
           <View style={st.paper}>
             {result ? (
-              <View style={[st.print, {
+              <View style={[st.print, round && { borderRadius: 48 }, {
                 opacity: Math.max(0.25, Math.min(1, 0.35 + result.clarity * 0.65)),
                 transform: [{ rotate: `${(seed.current - 0.5) * 8}deg` }, { scale: result.why === 'smudge' || result.why === 'blot' ? 1.06 : 1 }],
               }]}>
-                <Text style={[st.printGlyph, (why === 'blot' || why === 'smudge') && st.blur]}>{glyph}</Text>
+                <Text style={[st.printGlyph, { fontSize: printSize, lineHeight: printSize + 10 }, (why === 'blot' || why === 'smudge') && st.blur]}>{glyph}</Text>
                 {specks.map((p, i) => (
                   <View key={i} style={{ position: 'absolute', left: `${p.x}%`, top: `${p.y}%`, width: p.r, height: p.r, borderRadius: p.r, backgroundColor: '#fffaf2' }} />
                 ))}
@@ -164,12 +199,50 @@ export default function StampPlay({ onDone }) {
       {step === 'carve' ? (
         <>
           <Text style={st.stepT}>{i18nT('① 도장에 새길 내 글자를 지어요')}</Text>
+          <Text style={st.lab}>{i18nT('바로 쓰기 (한글 1~3글자, 예: 주영)')}</Text>
+          <TextInput
+            value={typed}
+            onChangeText={onType}
+            maxLength={12}
+            placeholder={i18nT('이름이나 좋아하는 글자')}
+            placeholderTextColor={colors.muted}
+            style={st.input}
+            testID="stamp-input"
+            accessibilityLabel={i18nT('도장 글자 바로 쓰기')}
+          />
+          <Text style={st.lab}>{i18nT('또는 글자를 하나씩 골라 고쳐요')}</Text>
+          <View style={st.row}>
+            {letters.map((l, i) => (
+              <Pressable key={i} onPress={() => { play('tap'); setActive(i); }} style={[st.letter, i === Math.min(active, letters.length - 1) && st.letterOn]}>
+                <Text style={[st.letterTxt, i === Math.min(active, letters.length - 1) && { color: '#fff' }]}>{compose(l.cho, l.jung, l.jong)}</Text>
+              </Pressable>
+            ))}
+            {letters.length < MAX_LETTERS ? (
+              <Pressable onPress={() => { play('tap'); addLetter(); }} style={[st.letter, st.letterAdd]} accessibilityLabel={i18nT('글자 더하기')}>
+                <Text style={st.letterAddTxt}>{i18nT('+ 글자')}</Text>
+              </Pressable>
+            ) : null}
+            {letters.length > 1 ? (
+              <Pressable onPress={() => { play('tap'); removeLetter(); }} style={[st.letter, st.letterAdd]} accessibilityLabel={i18nT('고르는 글자 빼기')}>
+                <Text style={st.letterAddTxt}>{i18nT('− 빼기')}</Text>
+              </Pressable>
+            ) : null}
+          </View>
           <Text style={st.lab}>{i18nT('첫소리(자음)')}</Text>
-          <Row items={CHO} value={cho} onPick={setCho} />
+          <Row items={CHO} value={cur.cho} onPick={(c) => setLetter('cho', c)} />
           <Text style={st.lab}>{i18nT('가운뎃소리(모음)')}</Text>
-          <Row items={JUNG} value={jung} onPick={setJung} />
+          <Row items={JUNG} value={cur.jung} onPick={(c) => setLetter('jung', c)} />
           <Text style={st.lab}>{i18nT('받침')}</Text>
-          <Row items={JONG} value={jong} onPick={setJong} wide />
+          <Row items={JONG} value={cur.jong} onPick={(c) => setLetter('jong', c)} wide />
+          <Text style={st.lab}>{i18nT('도장 모양')}</Text>
+          <View style={st.row}>
+            {[['square', i18nT('네모')], ['round', i18nT('동그라미')]].map(([id, label]) => (
+              <Pressable key={id} onPress={() => { play('tap'); setShape(id); }} style={[st.shapeBtn, shape === id && st.jamoOn]}>
+                <View style={[st.shapeIcon, id === 'round' && { borderRadius: 10 }, shape === id && { borderColor: '#fff' }]} />
+                <Text style={[st.jamoTxt, { fontSize: 15 }, shape === id && { color: '#fff' }]}>{label}</Text>
+              </Pressable>
+            ))}
+          </View>
           <Text style={st.note}>{i18nT('도장에는 거울에 비친 모양으로 새겨요. 찍으면 바로 읽혀요.')}</Text>
           <SealButton label={i18nT('「{p0}」 새기기', { p0: glyph })} onPress={() => { play('clankWood'); setStep('ink'); }} />
         </>
@@ -203,12 +276,12 @@ export default function StampPlay({ onDone }) {
               <View style={st.order} testID="stamp-order">
                 <TakeHome
                   code={code}
-                  shapeLabel={i18nT('「{p0}」 낙관 도장', { p0: glyph })}
+                  shapeLabel={round ? i18nT('「{p0}」 동그란 낙관 도장', { p0: glyph }) : i18nT('「{p0}」 낙관 도장', { p0: glyph })}
                   product="stamp"
                   printable
                   desc={{ stamp: i18nT('방금 찍은 「{p0}」 그대로, 약 2×2×4cm 도장으로 만들어요. 도장면은 거울 글자라 찍으면 바로 읽혀요. 인주 한 통이 함께 가요.', { p0: glyph }) }}
                   entry={(exhibit || []).find((e) => e.code === code) || null}
-                  onExhibit={(patch) => setExhibit && setExhibit(code, patch ? { ...patch, glyph } : null)}
+                  onExhibit={(patch) => setExhibit && setExhibit(code, patch ? { ...patch, glyph, shape } : null)}
                   onHall={() => navigation && navigation.navigate('Exhibit')}
                 />
               </View>
@@ -248,6 +321,14 @@ const st = StyleSheet.create({
   jamoWide: { width: 48 },
   jamoOn: { backgroundColor: colors.accent, borderColor: colors.accent },
   jamoTxt: { fontSize: 18, fontWeight: '700', color: colors.ink },
+  input: { height: 48, borderRadius: 16, borderWidth: 1.5, borderColor: colors.border, backgroundColor: colors.paper, paddingHorizontal: 14, fontSize: 20, color: colors.ink },
+  letter: { minWidth: 48, height: 48, borderRadius: 16, backgroundColor: colors.paper, borderWidth: 1.5, borderColor: colors.border, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8 },
+  letterOn: { backgroundColor: colors.accentDeep || colors.accent, borderColor: colors.accentDeep || colors.accent },
+  letterTxt: { fontSize: 24, fontWeight: '700', color: colors.ink },
+  letterAdd: { borderStyle: 'dashed' },
+  letterAddTxt: { fontSize: 14, fontWeight: '700', color: colors.muted },
+  shapeBtn: { flexDirection: 'row', alignItems: 'center', gap: 8, height: 44, paddingHorizontal: 16, borderRadius: 16, backgroundColor: colors.paper, borderWidth: 1.5, borderColor: colors.border },
+  shapeIcon: { width: 20, height: 20, borderRadius: 5, borderWidth: 2.5, borderColor: SEAL },
   note: { fontSize: 12.5, color: colors.muted, lineHeight: 18 },
   pad: { height: 110, borderRadius: 26, backgroundColor: SEAL, alignItems: 'center', justifyContent: 'center' },
   padPaper: { backgroundColor: '#fff3d9', borderWidth: 2, borderColor: '#f0d49a' },

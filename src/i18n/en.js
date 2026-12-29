@@ -3,6 +3,18 @@
 // Game screens and mission details come in phase 2.
 
 const ui = {
+  "바로 쓰기 (한글 1~3글자, 예: 주영)": "Type it (1–3 Korean letters, e.g. 주영)",
+  "이름이나 좋아하는 글자": "Your name or a favorite letter",
+  "도장 글자 바로 쓰기": "Type the seal letters",
+  "또는 글자를 하나씩 골라 고쳐요": "Or pick and fix each letter",
+  "글자 더하기": "Add a letter",
+  "+ 글자": "+ letter",
+  "고르는 글자 빼기": "Remove this letter",
+  "− 빼기": "− remove",
+  "도장 모양": "Seal shape",
+  "네모": "Square",
+  "동그라미": "Round",
+  "「{p0}」 동그란 낙관 도장": "「{p0}」 round nakgwan seal",
   "박 맞춤 끝! 이 기기는 소리가 {p0}초 늦게 나와서 그만큼 맞춰 드렸어요. 이제 진짜 시작!": "Beat check done! This device plays sound {p0}s late, so we adjusted for it. Now for real!",
   "박 맞춤 끝! 이제 진짜 시작 — 다 같이 걸어요": "Beat check done! Now for real — march together",
   "좋아요! 연습 박이에요 — 박 맞추는 중": "Nice! Practice beat — checking your timing",

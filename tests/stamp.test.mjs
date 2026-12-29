@@ -1,7 +1,7 @@
 // 「내 도장 만들어 찍기」 — 한글 조합과 찍힌 자국 판정
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { compose, judgePrint, CHO, JUNG, JONG } from '../src/utils/stamp.js';
+import { compose, judgePrint, CHO, JUNG, JONG, decompose, parseWord, wordOf, MAX_LETTERS } from '../src/utils/stamp.js';
 
 test('한글 조합: 초성·중성·종성 번호로 바른 글자', () => {
   assert.equal(compose(0, 0, 0), '가');
@@ -16,7 +16,35 @@ test('한글 조합: 고를 수 있는 모든 자모 조합이 한 글자가 된
     assert.ok(g && g.length === 1 && g >= '가' && g <= '힣', `${c},${j},${k}`);
     n += 1;
   }
-  assert.equal(n, 14 * 10 * 7);
+  assert.equal(n, 19 * 21 * 28);
+});
+test('자모 목록: 첫소리·가운뎃소리·받침 번호가 빠짐없이 한 번씩(=한글 11,172자 전부)', () => {
+  const same = (list, len) => assert.deepEqual(list.map(([, c]) => c).sort((a, b) => a - b), Array.from({ length: len }, (_, i) => i));
+  same(CHO, 19);
+  same(JUNG, 21);
+  same(JONG, 28);
+  assert.equal(new Set(CHO.map(([g]) => g)).size, 19);
+  assert.equal(new Set(JUNG.map(([g]) => g)).size, 21);
+  assert.equal(new Set(JONG.map(([g]) => g)).size, 28);
+});
+test('예전에 못 만들던 글자(쌍자음·겹모음·ㅅ·ㅊ 받침)도 지어진다', () => {
+  for (const ch of ['꽃', '빛', '재', '웃', '닭', '뜻', '쌍', '읽']) {
+    const d = decompose(ch);
+    assert.ok(d, ch);
+    assert.equal(compose(d.cho, d.jung, d.jong), ch);
+  }
+});
+test('나누기: 한글이 아니거나 두 글자 이상이면 null', () => {
+  for (const x of ['a', '1', 'ㄱ', '한글', '', null, String.fromCharCode(0xd7a4), String.fromCharCode(0xabff)]) assert.equal(decompose(x), null, String(x));
+  assert.deepEqual(decompose('한'), { cho: 18, jung: 0, jong: 4 });
+});
+test('직접 쓴 글: 한글만 남기고 최대 세 글자', () => {
+  assert.equal(MAX_LETTERS, 3);
+  assert.equal(wordOf(parseWord('장주영')), '장주영');
+  assert.equal(wordOf(parseWord('A장 주!영abc')), '장주영');
+  assert.equal(wordOf(parseWord('대한민국')), '대한민');
+  assert.equal(parseWord('hello').length, 0);
+  assert.equal(wordOf([]), '');
 });
 test('한글 조합: 범위 밖·잘못된 값은 null', () => {
   assert.equal(compose(19, 0, 0), null);
