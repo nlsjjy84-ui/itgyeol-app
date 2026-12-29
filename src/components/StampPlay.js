@@ -5,7 +5,7 @@ import SealButton from '../ui/SealButton';
 import { colors } from '../theme';
 import { play } from '../utils/sound';
 import { t as i18nT } from '../i18n';
-import { CHO, JUNG, JONG, compose, judgePrint, INK_ZONE, PRESS_ZONE, parseWord, wordOf, MAX_LETTERS, sealRows, SIZES_PUN, suggestSize } from '../utils/stamp';
+import { CHO, JUNG, JONG, compose, judgePrint, INK_ZONE, PRESS_ZONE, parseWord, wordOf, MAX_LETTERS, sealRows, SIZES_PUN, suggestSize, COIN_100_MM } from '../utils/stamp';
 import { stampPrice, comma } from '../utils/order';
 import TakeHome from './TakeHome';
 import { useJourney } from '../context/JourneyContext';
@@ -79,7 +79,7 @@ function Row({ items, value, onPick, wide }) {
 }
 
 // 도장 글자 묶음: 가로(row)는 줄을 위→아래로, 세로(col)는 기둥을 오른쪽→왼쪽으로(옛 낙관 읽는 순서)
-const BOX = { 5: 100, 6: 108, 7: 118, 8: 130, 10: 152 }; // 화면 속 도장 크기(px, 푼별) — 실제로 크면 화면에서도 크게
+const BOX = { 5: 100, 6: 108, 7: 118, 8: 130, 9: 141, 10: 152 }; // 화면 속 도장 크기(px, 푼별) — 실제로 크면 화면에서도 크게
 function Glyphs({ groups, layout, box, style }) {
   const inner = box * 0.8;
   const most = Math.max(1, ...groups.map((g) => Array.from(g).length));
@@ -100,6 +100,38 @@ function Glyphs({ groups, layout, box, style }) {
   return (
     <View style={{ alignItems: 'center' }}>
       {groups.map((g, i) => <Text key={i} style={[style, { fontSize: size, lineHeight: lh }]}>{g}</Text>)}
+    </View>
+  );
+}
+
+// 크기 비교: 크기마다 찍힌 모양과 100원 동전(지름 24mm)을 같은 비율로 — 「이 크기면 이 정도」
+const MM = 1.85; // 화면 px / 실제 mm (모두 같은 비율이라 서로 크기 비교가 정확하다)
+function SizeCompare({ groups, layout, round, sizes, value, rec, onPick }) {
+  return (
+    <View style={st.cmpWrap} testID="stamp-size-compare">
+      <Text style={st.cmpTitle}>{i18nT('크기 비교 — 100원 동전(지름 24mm)과 같은 비율이에요')}</Text>
+      <View style={st.cmpRow}>
+        <View style={st.cmpItem}>
+          <View style={[st.coin, { width: COIN_100_MM * MM, height: COIN_100_MM * MM, borderRadius: (COIN_100_MM * MM) / 2 }]}>
+            <Text style={st.coinTxt}>100</Text>
+          </View>
+          <Text style={st.cmpLab}>{i18nT('100원 동전')}</Text>
+          <Text style={st.cmpMm}>24mm</Text>
+        </View>
+        {sizes.map((p) => {
+          const px = p * 3 * MM;
+          const on = p === value;
+          return (
+            <Pressable key={p} onPress={() => { play('tap'); onPick(p); }} style={st.cmpItem} accessibilityLabel={i18nT('{p0}푼', { p0: p })}>
+              <View style={[st.cmpPrint, { width: px, height: px, borderRadius: round ? px / 2 : px * 0.14, borderWidth: Math.max(2, px * 0.05) }, on && st.cmpOn]}>
+                <Glyphs groups={groups} layout={layout} box={px * 0.92} style={st.cmpGlyph} />
+              </View>
+              <Text style={[st.cmpLab, on && { color: colors.accentDeep, fontWeight: '800' }]}>{i18nT('{p0}푼', { p0: p })}{p === rec ? ' ★' : ''}</Text>
+              <Text style={st.cmpMm}>{`${p * 3}mm`}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
     </View>
   );
 }
@@ -294,7 +326,8 @@ export default function StampPlay({ onDone }) {
               </Pressable>
             ))}
           </View>
-          <Text style={st.note}>{i18nT('{p0}글자라 {p1}푼({p2}mm)을 추천해요. 막도장은 보통 4~6푼이고, 글자가 많을수록 크게 해야 찍었을 때 또렷해요.', { p0: n, p1: recSize, p2: recSize * 3 })}</Text>
+          <Text style={st.note}>{i18nT('{p0}글자라 {p1}푼({p2}mm)을 추천해요. 글자가 많을수록 크게 해야 찍었을 때 또렷해요.', { p0: n, p1: recSize, p2: recSize * 3 })}</Text>
+          <SizeCompare groups={groups} layout={layout} round={round} sizes={SIZES_PUN} value={sizePun} rec={recSize} onPick={setPickedSize} />
           <Text style={st.note}>{i18nT('도장에는 거울에 비친 모양으로 새겨요. 찍으면 바로 읽혀요.')}</Text>
           <SealButton label={i18nT('「{p0}」 새기기', { p0: glyph })} onPress={() => { play('clankWood'); setStep('ink'); }} />
         </>
@@ -383,6 +416,17 @@ const st = StyleSheet.create({
   shapeBtn: { flexDirection: 'row', alignItems: 'center', gap: 8, height: 44, paddingHorizontal: 16, borderRadius: 16, backgroundColor: colors.paper, borderWidth: 1.5, borderColor: colors.border },
   sizeBtn: { alignItems: 'center', justifyContent: 'center', minWidth: 86, paddingVertical: 7, paddingHorizontal: 12, borderRadius: 16, backgroundColor: colors.paper, borderWidth: 1.5, borderColor: colors.border },
   sizeSub: { fontSize: 11.5, color: colors.muted, marginTop: 1 },
+  cmpWrap: { backgroundColor: '#fffaf2', borderRadius: 20, padding: 12, gap: 8, borderWidth: 1, borderColor: colors.borderSoft },
+  cmpTitle: { fontSize: 12.5, fontWeight: '700', color: colors.ink },
+  cmpRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-end', gap: 6, rowGap: 12 },
+  cmpItem: { alignItems: 'center', gap: 2 },
+  cmpPrint: { borderColor: SEAL, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', backgroundColor: '#fff' },
+  cmpOn: { shadowColor: SEAL, shadowOpacity: 0.45, shadowRadius: 6, shadowOffset: { width: 0, height: 0 }, backgroundColor: '#fff1f1' },
+  cmpGlyph: { color: SEAL, fontWeight: '700' },
+  cmpLab: { fontSize: 11.5, color: colors.ink, fontWeight: '700', marginTop: 3 },
+  cmpMm: { fontSize: 10.5, color: colors.muted },
+  coin: { backgroundColor: '#d9d6cf', borderWidth: 2, borderColor: '#b9b5ac', alignItems: 'center', justifyContent: 'center' },
+  coinTxt: { fontSize: 15, fontWeight: '800', color: '#8b877e' },
   shapeIcon: { width: 20, height: 20, borderRadius: 5, borderWidth: 2.5, borderColor: SEAL },
   note: { fontSize: 12.5, color: colors.muted, lineHeight: 18 },
   pad: { height: 110, borderRadius: 26, backgroundColor: SEAL, alignItems: 'center', justifyContent: 'center' },

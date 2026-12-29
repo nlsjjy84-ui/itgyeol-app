@@ -76,7 +76,9 @@ export function sealRows(word) {
 
 // 2026-12-29 크기: 도장집 단위 「푼」(1푼 = 3mm, 한 변). 막도장은 4~6푼, 낙관·사각 도장은 10푼 이상도 쓴다.
 // 기본은 7~8푼(장주영 결정). 글자 수에 맞춰 추천하고, 사용자가 바꿀 수 있다. 값은 order.js stampPrice.
-export const SIZES_PUN = [5, 6, 7, 8, 10];
+// 사용자가 고른다(5~10푼). 작은 크기도 값은 기본가 — order.js stampPrice
+export const SIZES_PUN = [5, 6, 7, 8, 9, 10];
+export const COIN_100_MM = 24; // 100원 동전 지름(한국은행 24.00mm) — 크기 비교 기준
 export const LAYOUTS = ['row', 'col']; // 가로 · 세로(옛 낙관: 오른쪽 줄부터 위→아래)
 
 // 추천 크기: 1~3자 7푼(21mm) · 4~6자 8푼(24mm) · 7~8자 10푼(30mm — 한 줄 넷이라 이보다 작으면 획이 뭉개짐)

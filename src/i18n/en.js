@@ -3,6 +3,9 @@
 // Game screens and mission details come in phase 2.
 
 const ui = {
+  "크기 비교 — 100원 동전(지름 24mm)과 같은 비율이에요": "Size comparison — same scale as a 100-won coin (24mm across)",
+  "100원 동전": "100-won coin",
+  "{p0}글자라 {p1}푼({p2}mm)을 추천해요. 글자가 많을수록 크게 해야 찍었을 때 또렷해요.": "With {p0} letters, we recommend {p1} pun ({p2}mm). More letters need a bigger seal to print clearly.",
   "{p0}푼": "{p0} pun",
   "원": "won",
   "{p0}글자라 {p1}푼({p2}mm)을 추천해요. 막도장은 보통 4~6푼이고, 글자가 많을수록 크게 해야 찍었을 때 또렷해요.": "With {p0} letters, we recommend {p1} pun ({p2}mm). Everyday name stamps are usually 4–6 pun; more letters need a bigger seal to print clearly.",

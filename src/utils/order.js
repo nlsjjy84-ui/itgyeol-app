@@ -44,11 +44,13 @@ export function orderTotal(pick, over) {
 }
 
 // 2026-12-29 낙관 도장 크기(푼)와 값. 도장집에서 쓰는 단위 그대로: 1푼 = 3mm(한 변).
-// 값 = 공임 14,000원 + 재료 6,000원 × (7푼 대비 면적 비율), 500원 단위 반올림 → 7푼이 예전 값 20,000원 그대로.
+// 사용자가 5~10푼에서 고른다. 작다고 싸지지 않는다 — 7푼 이하는 모두 기본가 20,000원(장주영 결정).
+// 8푼부터는 재료가 늘어나는 만큼: 공임 14,000원 + 재료 6,000원 × (7푼 대비 면적 비율), 500원 단위 반올림.
 // 가정값(현장·업체 견적 때 확인할 값).
-export const STAMP_SIZES = [5, 6, 7, 8, 10];
+export const STAMP_SIZES = [5, 6, 7, 8, 9, 10];
 export function stampPrice(pun) {
   const p = STAMP_SIZES.includes(pun) ? pun : 7;
+  if (p <= 7) return PRICES.stamp;
   return Math.round((14000 + 6000 * (p * p) / 49) / 500) * 500;
 }
 

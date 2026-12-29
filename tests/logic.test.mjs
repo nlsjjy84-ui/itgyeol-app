@@ -226,10 +226,13 @@ test('주문에 붙는 사양서의 주문 번호는 이 주문 번호로 바뀐
 });
 
 test('낙관 도장 크기별 값: 7푼이 예전 값 20,000원 그대로, 클수록 비싸고, 없는 크기는 7푼 값', () => {
-  assert.deepEqual(STAMP_SIZES.map(stampPrice), [17000, 18500, 20000, 22000, 26000]);
+  assert.deepEqual(STAMP_SIZES, [5, 6, 7, 8, 9, 10]);
+  // 작다고 싸지지 않는다: 5·6·7푼은 모두 기본가, 8푼부터 오른다
+  assert.deepEqual(STAMP_SIZES.map(stampPrice), [20000, 20000, 20000, 22000, 24000, 26000]);
   assert.equal(stampPrice(7), PRICES.stamp);
   assert.equal(stampPrice(99), 20000);
-  for (let i = 1; i < STAMP_SIZES.length; i += 1) assert.ok(stampPrice(STAMP_SIZES[i]) > stampPrice(STAMP_SIZES[i - 1]));
+  for (let i = 1; i < STAMP_SIZES.length; i += 1) assert.ok(stampPrice(STAMP_SIZES[i]) >= stampPrice(STAMP_SIZES[i - 1]));
+  for (const p of STAMP_SIZES) assert.ok(stampPrice(p) >= PRICES.stamp, `${p}푼이 기본가보다 싸면 안 됨`);
 });
 
 test('작품마다 다른 값(over)이 합계에 들어가고, 없는 물건은 기본값', () => {
