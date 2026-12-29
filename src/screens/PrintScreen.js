@@ -393,6 +393,8 @@ export default function PrintScreen({ navigation }) {
       ohangKey: ohang.key,
       elapsedMs: elapsed,
     });
+    // 2026-12-29: 「내 도장」 놀이면 사용자가 지은 글자를 기록에 남겨, 낙관(조각보·3D 작품)에도 그 글자가 새겨지게
+    if (result.glyph) attemptResult.glyph = result.glyph;
     addResult(attemptResult);
   }
 
@@ -588,7 +590,7 @@ export default function PrintScreen({ navigation }) {
                 resetKey={`${type.id}-${resetSignal}`}
                 onDone={(r) => {
                   if (settledRef.current) return;
-                  completeSuccess({ targets: [0], mistakes: r.mistakes });
+                  completeSuccess({ targets: [0], mistakes: r.mistakes, glyph: r.glyph });
                 }}
               />
               <CompletionEffect nonce={stampNonce} variant="stamp" color={ohang.color} label={i18nT('{p0} 완성!', { p0: type.tag })} />

@@ -309,7 +309,7 @@ export function PatchArt({ attempt, box, empty = false, level = 1, plain = false
     const kr = Math.max(2.4, Math.min(4.2, s / (px.length > 10 ? 12 : 9)));
     px.forEach(([qx, qy], i) => out.push(<KnotStitch key={`d${i}`} x={qx} y={qy} r={kr} col={lightCenter ? SILK.dahong : THREAD_LIGHT} />));
   } else if (attempt.sceneId === 'print') {
-    const word = PRINT_WORD[attempt.formationId] || '글';
+    const word = attempt.glyph || PRINT_WORD[attempt.formationId] || '글';
     const chars = Array.from(word);
     const sz = s * 0.48; // 낙관은 작고 단정하게
     const cols = chars.length > 2 ? 2 : 1;
@@ -593,7 +593,7 @@ function CraftMotif({ attempt, box, c, craft, level }) {
     const r = Math.max(2.6, Math.min(4.4, s / (px.length > 10 ? 11 : 8)));
     px.forEach(([qx, qy], i) => out.push(<CraftFlower key={`f${i}`} x={qx} y={qy} r={r} c={c} craft={craft} />));
   } else if (attempt.sceneId === 'print') {
-    const word = PRINT_WORD[attempt.formationId] || '글';
+    const word = attempt.glyph || PRINT_WORD[attempt.formationId] || '글';
     const chars = Array.from(word);
     const sz = s * 0.5; // 낙관은 작고 단정하게 — 그림 한쪽에 찍는 인장 크기
     const cols = chars.length > 2 ? 2 : 1;

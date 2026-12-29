@@ -198,7 +198,7 @@ export function shapeFacts(attempts, log) {
     formation: f ? f.name : null,
     petals: pts.length ? Math.min(12, Math.max(5, pts.length)) : 0,
     holes: holePositions(pts).length,
-    word: by.print ? PRINT_WORD[by.print.formationId] || '글' : null,
+    word: by.print ? (by.print.glyph || PRINT_WORD[by.print.formationId] || '글') : null,
     games,
     stage: by.hangul ? by.hangul.formationId : null,
     blocks: by.hangul ? (BLOCKS[by.hangul.formationId] || BLOCKS.st1).length : 0,
@@ -258,7 +258,7 @@ export const mineNorigae = ({ tex, m }) => {
   disc.position.z = z;
   g.add(disc);
   if (by.print) {
-    const sr = sealRelief(PRINT_WORD[by.print.formationId] || '글', 0.42, seal, 0.045);
+    const sr = sealRelief((by.print.glyph || PRINT_WORD[by.print.formationId] || '글'), 0.42, seal, 0.045);
     sr.position.z = z + 0.015;
     g.add(sr);
   } else if (games.length) {
@@ -382,7 +382,7 @@ export const mineJar = ({ tex, m }) => {
     return hold;
   };
   // 3) 앞 어깨: 낙관(양각)
-  if (by.print) g.add(place(sealRelief(PRINT_WORD[by.print.formationId] || '글', 0.3, seal, 0.045), 0, yS + 0.05, rS - 0.03));
+  if (by.print) g.add(place(sealRelief((by.print.glyph || PRINT_WORD[by.print.formationId] || '글'), 0.3, seal, 0.045), 0, yS + 0.05, rS - 0.03));
   // 4) 어깨 둘레: 놀이마다 흰 흙 상감처럼 도드라진 부조
   const games = gameCounts(log, attempts);
   games.forEach(([id, n], i) => {
@@ -456,7 +456,7 @@ export const mineBadge = ({ tex, m }) => {
   g.add(disc);
   const games = gameCounts(log, attempts);
   if (by.print) {
-    const sr = sealRelief(PRINT_WORD[by.print.formationId] || '글', 0.66, seal, 0.05);
+    const sr = sealRelief((by.print.glyph || PRINT_WORD[by.print.formationId] || '글'), 0.66, seal, 0.05);
     sr.position.z = z + 0.015;
     g.add(sr);
   } else if (games.length) {
@@ -520,7 +520,7 @@ export const mineSumak = ({ m }) => {
   // 연밥(가운데)
   g.add(mesh(new THREE.CylinderGeometry(0.24, 0.26, 0.06, 48), clayLight, [0, 0, zf + 0.03], [Math.PI / 2, 0, 0]));
   if (by.print) {
-    const sr = sealRelief(PRINT_WORD[by.print.formationId] || '글', 0.34, clay, 0.04);
+    const sr = sealRelief((by.print.glyph || PRINT_WORD[by.print.formationId] || '글'), 0.34, clay, 0.04);
     sr.position.z = zf + 0.06;
     g.add(sr);
   } else {
@@ -564,7 +564,7 @@ export const mineStamp = ({ tex, m }) => {
     face.add(mesh(new THREE.BoxGeometry(w, h, 0.08), ink, [x, y, 0.04]))
   );
   const inner = W - bar * 2.8;
-  const word = by.print ? PRINT_WORD[by.print.formationId] || '글' : null;
+  const word = by.print ? (by.print.glyph || PRINT_WORD[by.print.formationId] || '글') : null;
   if (word) {
     const chars = Array.from(word);
     const cols = chars.length > 2 ? 2 : 1;
@@ -750,7 +750,7 @@ export const mineStele = ({ tex, m }) => {
   const seal = new THREE.MeshStandardMaterial({ color: 0xb8312a, roughness: 0.5 });
   const dark = new THREE.MeshStandardMaterial({ color: 0x2f3330, roughness: 0.55 });
   if (by.print) {
-    const sr = sealRelief(PRINT_WORD[by.print.formationId] || '글', 0.32, seal, 0.04);
+    const sr = sealRelief((by.print.glyph || PRINT_WORD[by.print.formationId] || '글'), 0.32, seal, 0.04);
     sr.position.set(0, y + bh * 0.68, zf);
     g.add(sr);
   }
@@ -819,7 +819,7 @@ export const mineCoaster = ({ tex, m }) => {
     g.add(mesh(new THREE.SphereGeometry(0.035, 12, 10), goldM, [Math.cos(a) * 0.84, Math.sin(a) * 0.84, T + 0.03]));
   }
   if (by.print) {
-    const sr = sealRelief(PRINT_WORD[by.print.formationId] || '글', 0.2, new THREE.MeshStandardMaterial({ color: 0xb8312a, roughness: 0.5 }), 0.03);
+    const sr = sealRelief((by.print.glyph || PRINT_WORD[by.print.formationId] || '글'), 0.2, new THREE.MeshStandardMaterial({ color: 0xb8312a, roughness: 0.5 }), 0.03);
     sr.position.set(0, -0.84, T + 0.02);
     g.add(sr);
   }
@@ -850,7 +850,7 @@ export const ceramicCup = ({ tex, m }) => {
   g.add(new THREE.Mesh(new THREE.LatheGeometry(prof.map(([x, y]) => new THREE.Vector2(x, y)), 72), m.porcelain));
   const band = new THREE.LatheGeometry([[0.635, 0.55], [0.68, 0.75], [0.712, 0.9]].map(([x, y]) => new THREE.Vector2(x * 1.008, y)), 72);
   g.add(new THREE.Mesh(band, texMat(tex, { rough: 0.35, repeat: [4, 1] })));
-  const word = by.print ? PRINT_WORD[by.print.formationId] || '글' : null;
+  const word = by.print ? (by.print.glyph || PRINT_WORD[by.print.formationId] || '글') : null;
   const d = sealDecal(word, 0.16);
   d.position.set(0, 0.32, 0.555);
   d.rotation.x = -0.25;
@@ -868,7 +868,7 @@ export const ceramicSpoonRest = ({ tex, m }) => {
   top.rotation.x = -Math.PI / 2;
   top.position.y = 0.112;
   g.add(top);
-  const word = by.print ? PRINT_WORD[by.print.formationId] || '글' : null;
+  const word = by.print ? (by.print.glyph || PRINT_WORD[by.print.formationId] || '글') : null;
   const d = sealDecal(word, 0.12);
   d.position.set(0.55, 0, 0.252);
   g.add(d);

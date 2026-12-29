@@ -6,6 +6,9 @@ import { colors } from '../theme';
 import { play } from '../utils/sound';
 import { t as i18nT } from '../i18n';
 import { CHO, JUNG, JONG, compose, judgePrint, INK_ZONE, PRESS_ZONE } from '../utils/stamp';
+import TakeHome from './TakeHome';
+import { useJourney } from '../context/JourneyContext';
+import { useNavigation } from '@react-navigation/native';
 
 // 2026-12-29 「내 도장 만들어 찍기」
 // ① 자음·모음(·받침)을 골라 내 글자를 짓는다 → 도장에는 거울 글자로 새겨진다
@@ -81,6 +84,9 @@ export default function StampPlay({ onDone }) {
   const [jong, setJong] = useState(4); // ㄴ → 「한」
   const [ink, setInk] = useState(0);
   const [result, setResult] = useState(null);
+  const [ordering, setOrdering] = useState(false); // 「이 도장 그대로 굿즈로 받기」를 펼쳤는지
+  const { exhibit, setExhibit } = useJourney();
+  const navigation = useNavigation();
   const mistakes = useRef(0);
   const seed = useRef(Math.random());
   const glyph = compose(cho, jung, jong) || '한';
@@ -96,6 +102,7 @@ export default function StampPlay({ onDone }) {
     setResult({ ...r, ink, press: x });
     setStep('result');
     if (r.ok) {
+      setOrdering(false);
       play('stamp');
       onDone && onDone({ mistakes: mistakes.current, glyph, clarity: r.clarity });
     } else {
@@ -114,6 +121,8 @@ export default function StampPlay({ onDone }) {
   }, [result]);
 
   const why = result && result.why;
+  // 주문 번호용 이름: 글자 + 이번에 찍힌 자국(우연 값) — 같은 자국이면 같은 주문으로 묶인다
+  const code = result && result.ok ? `stamp-${glyph.charCodeAt(0).toString(16)}-${Math.floor(seed.current * 1e6)}` : null;
   const msg = !result ? '' : result.ok
     ? i18nT('세상에 하나뿐인 내 도장 자국이에요! 이 모양 그대로 낙관 도장 굿즈로 만들 수 있어요.')
     : why === 'faint' ? i18nT('먹이 모자라 흐리게 찍혔어요. 인주를 조금 더 오래 눌러 봐요.')
@@ -189,6 +198,24 @@ export default function StampPlay({ onDone }) {
       {step === 'result' ? (
         <>
           <Text style={[st.msg, { color: result.ok ? colors.green : colors.accentDeep }]}>{msg}</Text>
+          {result.ok ? (
+            ordering ? (
+              <View style={st.order} testID="stamp-order">
+                <TakeHome
+                  code={code}
+                  shapeLabel={i18nT('「{p0}」 낙관 도장', { p0: glyph })}
+                  product="stamp"
+                  printable
+                  desc={{ stamp: i18nT('방금 찍은 「{p0}」 그대로, 약 2×2×4cm 도장으로 만들어요. 도장면은 거울 글자라 찍으면 바로 읽혀요. 인주 한 통이 함께 가요.', { p0: glyph }) }}
+                  entry={(exhibit || []).find((e) => e.code === code) || null}
+                  onExhibit={(patch) => setExhibit && setExhibit(code, patch ? { ...patch, glyph } : null)}
+                  onHall={() => navigation && navigation.navigate('Exhibit')}
+                />
+              </View>
+            ) : (
+              <SealButton label={i18nT('이 도장 그대로 굿즈로 받기')} onPress={() => { play('tap'); setOrdering(true); }} />
+            )
+          ) : null}
           <View style={st.btns}>
             {result.ok ? null : (
               <SealButton label={i18nT('다시 찍기')} onPress={() => { inkHold.reset(); pressHold.reset(); setInk(0); setResult(null); setStep('ink'); }} />
@@ -233,4 +260,5 @@ const st = StyleSheet.create({
   gHint: { fontSize: 11.5, color: colors.muted },
   msg: { fontSize: 14.5, fontWeight: '800', textAlign: 'center', lineHeight: 21 },
   btns: { gap: 8 },
+  order: { marginTop: 4 },
 });

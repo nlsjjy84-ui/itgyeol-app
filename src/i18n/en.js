@@ -3,6 +3,9 @@
 // Game screens and mission details come in phase 2.
 
 const ui = {
+  "「{p0}」 낙관 도장": "「{p0}」 nakgwan seal",
+  "방금 찍은 「{p0}」 그대로, 약 2×2×4cm 도장으로 만들어요. 도장면은 거울 글자라 찍으면 바로 읽혀요. 인주 한 통이 함께 가요.": "Exactly the 「{p0}」 you just stamped, made into a seal about 2×2×4cm. The face is a mirror letter, so it reads correctly when stamped. Comes with a tin of red ink.",
+  "이 도장 그대로 굿즈로 받기": "Get this seal as a souvenir",
   "판을 깨면 이런 진짜 유물이 들어와요": "Clear the board and real artifacts like these come in",
   "미리 보기": "Preview",
   "따": "Tta",
