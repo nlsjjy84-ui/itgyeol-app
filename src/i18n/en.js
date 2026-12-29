@@ -3,6 +3,17 @@
 // Game screens and mission details come in phase 2.
 
 const ui = {
+  "「인(印)」 붙이기": "Add 「인 (seal)」",
+  "이름만": "Name only",
+  "「{p0}인」으로": "As 「{p0}인」",
+  "도장집에서는 세 글자 이름에 「인」을 붙여 네 칸을 맞추기도 해요(5·7글자도 같은 방법으로 6·8칸).": "Seal shops often add 「인」 (seal) to a three-letter name to fill four squares (5 and 7 letters become 6 and 8 the same way).",
+  "글씨체": "Lettering",
+  "둥근 글씨": "Rounded",
+  "명조": "Myeongjo",
+  "옛 활자": "Old type",
+  "붓글씨": "Brush",
+  "굵은 고딕": "Bold gothic",
+  "★은 {p0}글자에 어울리는 글씨체예요. 글자가 많으면 굵은 글씨가 작게 새겨도 또렷해요.": "★ suits {p0} letters. With many letters, bold lettering stays clear even when small.",
   "크기 비교 — 100원 동전(지름 24mm)과 같은 비율이에요": "Size comparison — same scale as a 100-won coin (24mm across)",
   "100원 동전": "100-won coin",
   "{p0}글자라 {p1}푼({p2}mm)을 추천해요. 글자가 많을수록 크게 해야 찍었을 때 또렷해요.": "With {p0} letters, we recommend {p1} pun ({p2}mm). More letters need a bigger seal to print clearly.",
