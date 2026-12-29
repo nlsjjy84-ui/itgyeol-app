@@ -472,7 +472,7 @@ const ui = {
   "너울너울 넘실대며 바다 건너 친구 유물을 불렀어": "rolled and swelled, calling to friend artifacts across the sea",
   "눈 깜짝할 새 하늘을 가로질러 먼 박물관 친구들에게 소식을 전하러 갔어": "shot across the sky in a blink to bring news to friends at faraway museums",
   "다섯 갈래 별": "Five-pointed Star",
-  "덩 기덕 궁 더러러러, 장단을 울려 잠든 유물들을 깨웠어": "deong gi-deok gung deo-reo-reo — beat out the rhythm and woke the sleeping artifacts",
+  "덩 기닥 궁 더러러러, 장단을 울려 잠든 유물들을 깨웠어": "deong gi-dak gung deo-reo-reo — beat out the rhythm and woke the sleeping artifacts",
   "두 바퀴를 굴려 전시실 사이를 신나게 달렸어": "rolled its two wheels and raced happily between the galleries",
   "두 북면이 마주 보는 장구 몸통에 열채·궁채를 든 팔. 장단에 맞춰 합체한다.": "A janggu drum body with two facing drumheads and arms holding the drumsticks. It combines to the rhythm.",
   "등에서 물을 뿜는 큰 고래 배. 지느러미 둘과 갈라진 꼬리.": "A big whale ship that spouts water from its back, with two fins and a split tail.",
