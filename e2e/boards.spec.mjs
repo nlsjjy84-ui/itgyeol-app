@@ -33,3 +33,25 @@ test('판을 누르면 입구 이야기 없이 바로 그 판 화면이 뜬다 (
     await openHome(page);
   }
 });
+
+test('기와밟기: 지나간 사람을 앞으로 보내면 공주가 계속 걷고, 끝나면 별과 내 기록이 나온다 (2026-12-29)', async ({ page }) => {
+  await openHome(page);
+  await enterBoard(page, '진법');
+  const tile = page.getByText('기와밟기', { exact: true }).filter({ visible: true }).first();
+  if (!(await tile.isVisible().catch(() => false))) await press(page, page.getByText(/다른 놀이 고르기/).filter({ visible: true }).first());
+  await press(page, page.getByText('기와밟기', { exact: true }).filter({ visible: true }).first());
+  await press(page, page.getByText('시작하기', { exact: true }).filter({ visible: true }).first());
+  const r = await page.evaluate(async () => {
+    const sleep = (ms) => new Promise((res) => setTimeout(res, ms));
+    const steps = () => { const el = document.querySelector('[data-testid="giwa-steps"]'); return el ? parseInt(el.innerText, 10) : -1; };
+    const press = () => window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space', key: ' ' }));
+    let last = steps();
+    const t0 = Date.now();
+    while (Date.now() - t0 < 30000) { const s = steps(); if (s !== last) { last = s; await sleep(60); press(); } if (s >= 12) break; await sleep(20); }
+    return last;
+  });
+  expect(r).toBeGreaterThanOrEqual(12);
+  await expect(page.getByTestId('giwa-result')).toBeVisible({ timeout: 30000 });
+  await expect(page.getByTestId('giwa-result')).toContainText('★');
+  await expect(page.getByTestId('giwa-result')).toContainText('내 최고 기록!');
+});
