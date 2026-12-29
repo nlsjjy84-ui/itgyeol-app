@@ -33,7 +33,7 @@ export default function TalchumScreen({ navigation }) {
   const [visible, setVisible] = useState(false);
   const [completed, setCompleted] = useState(false);
   const [comment, setComment] = useState('');
-  const [picking, setPicking] = useState(true); // 놀이를 시작하면 고르기 판을 한 줄로 접는다
+  const [picking, setPicking] = useState(false); // 2026-12-29: 처음부터 한 줄로 접어 둔다(첫 판 미션·시작 버튼이 바로 보이게) — 누르면 펼쳐 고른다
   const [noteOpen, setNoteOpen] = useState(false);
   const { addResult, recordSkill, ohangKey } = useJourney();
   const ohang = ohangByKey(ohangKey);

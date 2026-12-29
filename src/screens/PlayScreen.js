@@ -99,7 +99,7 @@ export default function PlayScreen({ navigation }) {
   // [기능화 2] 지도사 노트 — 교재를 직접 쓰고 강사들을 가르쳤던 경험에서 나온
   // 실제 지도 팁을 놀이마다 붙여둔다. 기본은 접힌 상태.
   const [noteOpen, setNoteOpen] = useState(false);
-  const [picking, setPicking] = useState(true); // 놀이를 시작하면 고르기 판을 한 줄로 접는다
+  const [picking, setPicking] = useState(false); // 2026-12-29: 처음부터 한 줄로 접어 둔다(첫 판 미션·시작 버튼이 바로 보이게) — 누르면 펼쳐 고른다
 
   // [오늘의 기운 선택 기능] 화면마다 따로 뽑지 않고 앱 전체가 공유하는 값을 쓴다.
   const { addResult, skills, recordSkill, ohangKey } = useJourney();

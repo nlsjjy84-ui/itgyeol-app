@@ -56,7 +56,8 @@ export function MissionCard({ info, onStart, onStartFree, startLabel }) {
   }, []);
   return (
     <Frame style={styles.card}>
-      {info.scene ? <StoryScene scene={info.scene} lines={info.lines} style={{ marginBottom: 12 }} /> : null}
+      {/* 2026-12-29: 그림이 화면 폭을 다 차지해 「시작하기」가 한참 아래로 밀렸다 — 그림 폭을 줄이고, 시작 버튼을 미션 바로 아래로 올린다 */}
+      {info.scene ? <StoryScene scene={info.scene} lines={info.lines} style={{ marginBottom: 12, width: '100%', maxWidth: 520, alignSelf: 'center' }} /> : null}
       <Text style={styles.kicker}>{i18nT(info.kicker)}</Text>
       <Text brush style={styles.title}>
         {i18nT(info.title)}
@@ -68,6 +69,12 @@ export function MissionCard({ info, onStart, onStartFree, startLabel }) {
       <View style={styles.missionBox}>
         <Text style={styles.missionLabel}>{t('이번 미션')}</Text>
         <Text style={styles.mission}>{i18nT(info.mission)}</Text>
+      </View>
+      <View style={styles.btns}>
+        <SealButton label={startLabel || t('시작하기')} onPress={onStart} />
+        <Pressable onPress={onStartFree} hitSlop={8} style={styles.free}>
+          <Text style={styles.freeText}>{t('시간 제한 없이 천천히 해볼래요')}</Text>
+        </Pressable>
       </View>
       {/* 시범: 손가락 그림이 직접 해 보이고, 지금 하는 줄이 아래 설명에서 밝아진다 */}
       {info.demo ? <HowToDemo demo={info.demo} steps={info.steps} /> : null}
@@ -93,12 +100,6 @@ export function MissionCard({ info, onStart, onStartFree, startLabel }) {
       {/* 전시 기대감 — 판마다 시작 전에 한 줄 */}
       <View style={styles.exhibitLine}>
         <Text style={styles.exhibitTxt}>{t('마음에 들면 내 작품이 전시될 수 있어요')}</Text>
-      </View>
-      <View style={styles.btns}>
-        <SealButton label={startLabel || t('시작하기')} onPress={onStart} />
-        <Pressable onPress={onStartFree} hitSlop={8} style={styles.free}>
-          <Text style={styles.freeText}>{t('시간 제한 없이 천천히 해볼래요')}</Text>
-        </Pressable>
       </View>
     </Frame>
   );

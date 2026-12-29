@@ -79,7 +79,7 @@ export default function JinbeopScreen({ navigation }) {
   // [전체 판 공통화] 성인반/아동반 선택과 지도사 노트 펼침 상태 — 전래놀이와 동일한 구조.
   const [tier, setTier] = useState('성인반');
   const [noteOpen, setNoteOpen] = useState(false);
-  const [picking, setPicking] = useState(true); // 놀이를 시작하면 고르기 판을 한 줄로 접는다
+  const [picking, setPicking] = useState(false); // 2026-12-29: 처음부터 한 줄로 접어 둔다(첫 판 미션·시작 버튼이 바로 보이게) — 누르면 펼쳐 고른다
   // [진법이란?] 처음 들어온 사람도 알 수 있게, 기본으로 펼쳐서 보여준다.
   const [introOpen, setIntroOpen] = useState(false);
 

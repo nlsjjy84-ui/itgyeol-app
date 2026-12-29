@@ -5,7 +5,7 @@ import { STEPS, PLACE, courseIds, zoneOf } from './GuideDuo';
 import { t } from '../i18n';
 
 // AI 길 안내(웹) — 풍이·결이 상자 대신, 마우스 커서가 버튼을 꺾쇠로 감싸고 오방색 리본이 뒤따른다.
-// 설명은 버튼 옆에 글자만 뜨고, 아무것도 가리거나 막지 않는다. 코스는 「데모 둘러보기」 하나.
+// 설명은 버튼 옆에 글자만 뜨고, 아무것도 가리거나 막지 않는다. 코스는 「같이 둘러보기」 하나.
 // 앱(안드로이드·iOS)은 마우스가 없어서 AiGuide.js(예전 길 안내)를 그대로 쓴다.
 
 const KEY = 'itgyeol_aiguide_v2';
@@ -160,7 +160,7 @@ function Guide({ routeName, navigate, greet = true }) {
           continue;
         }
         const zone = zoneOf(TOUR, id);
-        const where = `${t('데모 둘러보기')} · ${zone ? t(zone.name) : ''} ${zone ? `${zone.ids.indexOf(id) + 1}/${zone.ids.length}` : ''}`;
+        const where = `${t('같이 둘러보기')} · ${zone ? t(zone.name) : ''} ${zone ? `${zone.ids.indexOf(id) + 1}/${zone.ids.length}` : ''}`;
         const ok = await g.point({ target: targetFor(step.route), say: t(step.say), look: true, label: t(PLACE[step.route] || '') }, where);
         if (!ok) await g.speak(t('화면을 불러오는 중이라 이 곳은 건너뛸게.'), { kicker: t('잇결 AI') });
         state = { ...state, index: state.index + 1, done: [...new Set([...(state.done || []), id])] };
@@ -169,7 +169,7 @@ function Guide({ routeName, navigate, greet = true }) {
       if (state.course) {
         write({ ...state, course: null, index: 0 });
         bump((n) => n + 1);
-        await g.speak(t('데모 둘러보기 끝! 열두 곳을 다 돌았어. 이제 마음 가는 판부터 놀아 봐. 아무 버튼에나 마우스를 올리면 뭔지 알려 줄게.'),
+        await g.speak(t('같이 둘러보기 끝! 열두 곳을 다 돌았어. 이제 마음 가는 판부터 놀아 봐. 아무 버튼에나 마우스를 올리면 뭔지 알려 줄게.'),
           { kicker: t('잇결 AI · 오늘의 길 결산'), buttons: [{ label: t('마음대로 놀아 볼게'), value: 'end', main: true }] });
       }
     } finally {
@@ -193,7 +193,8 @@ function Guide({ routeName, navigate, greet = true }) {
         if (!autoDrove.current && !QUIET_SCREENS.includes(routeRef.current)) { autoDrove.current = true; drive(); }
         return;
       }
-      if (!greet || QUIET_SCREENS.includes(routeRef.current) || store.get(GREETED, false)) return;
+      // 2026-12-29: 판(놀이) 화면에서는 자동으로 띄우지 않는다 — 처음 놀러 들어온 사람의 화면을 가리지 않게, 홈에서만 한 번
+      if (!greet || routeRef.current !== 'Home' || store.get(GREETED, false)) return;
       store.set(GREETED, true);
       setMenuOpen(true);
     }, 1500);
@@ -208,22 +209,22 @@ function Guide({ routeName, navigate, greet = true }) {
       {menuOpen ? (
         <div className="aig-menu" role="dialog" aria-label={t('잇결 길 안내')}>
           <p className="aig-menu-q">{t('처음이야? 잇결을 같이 둘러볼까?')}</p>
-          <button type="button" onClick={choose}>{t('데모 둘러보기')}<small>{t('여섯 판부터 전시까지 같이 걸어 · 언제든 그만 볼 수 있어')}</small></button>
-          <button type="button" className="aig-menu-quiet" onClick={() => { setQuiet(true); setMenuOpen(false); guideRef.current && guideRef.current.speak(t('설명은 끌게. 마음대로 놀아 봐. 다시 보고 싶으면 오른쪽 위 「✦ 데모 길 안내 켜기」를 눌러.'), { kicker: t('잇결 AI') }); }}>
+          <button type="button" onClick={choose}>{t('같이 둘러보기')}<small>{t('여섯 판부터 전시까지 같이 걸어 · 언제든 그만 볼 수 있어')}</small></button>
+          <button type="button" className="aig-menu-quiet" onClick={() => { setQuiet(true); setMenuOpen(false); guideRef.current && guideRef.current.speak(t('설명은 끌게. 마음대로 놀아 봐. 다시 보고 싶으면 오른쪽 위 「✦ 길 안내 켜기」를 눌러.'), { kicker: t('잇결 AI') }); }}>
             {t('설명 없이 둘러볼게')}<small>{t('설명 글은 끄고 바로 놀아 보기')}</small>
           </button>
           <button type="button" className="aig-menu-later" onClick={() => setMenuOpen(false)}>{t('나중에 볼게')}</button>
         </div>
       ) : null}
-      <button type="button" className="aig-launch" aria-expanded={menuOpen} aria-label={resume ? t('이어서 안내') : t('데모 길 안내')} title={resume ? t('이어서 안내') : t('데모 길 안내')} onClick={() => { if (resume && !menuOpen) { drive(); return; } if (quiet) setQuiet(false); setMenuOpen((o) => !o); }}>
-        ✦<span className="aig-launch-t"> {resume ? t('이어서 안내') : quiet ? t('데모 길 안내 켜기') : t('데모 길 안내')}</span>
+      <button type="button" className="aig-launch" aria-expanded={menuOpen} aria-label={resume ? t('이어서 안내') : t('길 안내')} title={resume ? t('이어서 안내') : t('길 안내')} onClick={() => { if (resume && !menuOpen) { drive(); return; } if (quiet) setQuiet(false); setMenuOpen((o) => !o); }}>
+        ✦<span className="aig-launch-t"> {resume ? t('이어서 안내') : quiet ? t('길 안내 켜기') : t('길 안내')}</span>
       </button>
     </div>,
     document.body,
   );
 }
 
-// 「✦ 데모 길 안내」와 위치 표시는 오른쪽 위 한곳에(엔진이 --aig-top을 맞춘다). 상자 없이 글자만.
+// 「✦ 길 안내」와 위치 표시는 오른쪽 위 한곳에(엔진이 --aig-top을 맞춘다). 상자 없이 글자만.
 const CSS = `
 .aig-launch-wrap{position:fixed;right:20px;top:var(--aig-top,14px);z-index:2147483601;display:flex;flex-direction:column;align-items:flex-end;text-align:right;gap:10px;pointer-events:none;font-family:inherit;transition:top .25s}
 .aig-launch{all:unset;order:-1;pointer-events:auto;cursor:pointer;color:#f2c230;font-size:15.5px;font-weight:900;letter-spacing:-.01em;

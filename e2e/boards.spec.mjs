@@ -24,18 +24,12 @@ for (const game of FOLK_GAMES) {
   });
 }
 
-test('탈춤·단청도 처음 들어가면 입구 이야기 2쪽이 먼저 뜬다', async ({ page }) => {
+test('판을 누르면 입구 이야기 없이 바로 그 판 화면이 뜬다 (2026-12-29)', async ({ page }) => {
   await openHome(page);
-  for (const [board, first, second] of [
-    ['탈춤 · 가면극', '탈춤이야. 탈을 쓰고 장단에 맞춰 추는 우리 춤이야 🎭', '북이 치는 박에 맞춰 춤사위를 눌러 봐. 갈수록 장단이 빨라져!'],
-    ['단청 · 전통 문양', '저 처마 밑 좀 봐. 알록달록한 무늬 보이지? 단청이야 🏯', '단청은 순서가 있어. 바탕칠 → 무늬 옮기기 → 색칠 → 선 긋기!'],
-  ]) {
+  for (const [board, title] of [['탈춤 · 가면극', '탈춤'], ['단청 · 전통 문양', '단청']]) {
     await page.getByText(board, { exact: true }).filter({ visible: true }).first().click();
-    await expect(page.getByText('건너뛰기', { exact: true }).filter({ visible: true })).toBeVisible();
-    // 이야기 영상이 저절로 재생된다 — 두 줄이 차례로 자막에 뜬다
-    for (const line of [first, second]) {
-      await expect(page.getByText(line)).toBeVisible({ timeout: 20000 });
-    }
+    await expect(page.getByText('이번 미션').filter({ visible: true }).first()).toBeVisible({ timeout: 15000 });
+    await expect(page.getByText('건너뛰기', { exact: true }).filter({ visible: true })).toHaveCount(0);
     await openHome(page);
   }
 });

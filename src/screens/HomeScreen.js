@@ -186,10 +186,8 @@ export default function HomeScreen({ navigation, route }) {
             key={c.id}
             onPress={() => {
               play('drum');
-              // 처음 들어가는 판이면 그림책 입구 이야기를 먼저 보여 준다.
-              const part = PART_OF_CARD[c.id];
-              if (part && book && !book.gates[part]) navigation.navigate('Book', { part, then: c.route });
-              else navigation.navigate(c.route);
+              // 2026-12-29: 판을 누르면 바로 놀이로 — 판 입구 이야기는 판 화면 위쪽 그림·대사로 대신한다(첫 판까지 거치는 화면 줄이기)
+              navigation.navigate(c.route);
             }}
           >
             <Frame accent={c.accent} style={styles.cardFrame}>

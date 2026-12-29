@@ -33,7 +33,7 @@ import { readMovieParam, readGiftParam, readMuseumParam } from './utils/movieLin
 import { JourneyProvider, useJourney } from './context/JourneyContext';
 import { takeTourFlag } from './tourFlag';
 import { colors, getThemeMode } from './theme';
-import { loadLang, setLang } from './i18n';
+import { loadLang, setLang, t } from './i18n';
 import { loadVoice } from './utils/voice';
 import { loadConsent, decided, sensesSupported, askConsent, startSensing, stopSensing } from './utils/senses';
 import SenseLayer from './components/SenseLayer';
@@ -124,6 +124,7 @@ function Nav() {
   return (
     <NavigationContainer
       ref={navRef}
+      documentTitle={{ formatter: () => t('잇결 — 놀면, 진짜 유물이 내 박물관에') }}
       onReady={() => setRouteName(navRef.getCurrentRoute() ? navRef.getCurrentRoute().name : first)}
       onStateChange={(state) => {
         onRoute(state);

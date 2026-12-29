@@ -3,6 +3,10 @@
 // Game screens and mission details come in phase 2.
 
 const ui = {
+  "반응이 가장 큰 순간을 몇 장 찍어 두었다가 마지막에 깜짝 선물로 보여 드려요. 녹화하지 않고, 저장하지 않으면 사라져요.": "We snap a few photos at your biggest moments and show them as a surprise gift at the end. Nothing is recorded, and the photos disappear unless you save them.",
+  "짧게 터지는 소리의 횟수만 세요. 녹음하지 않아요.": "We only count short bursts of sound. Nothing is recorded.",
+  "나중에 오른쪽 위 「몸짓·표정 담기」에서 언제든 바꿀 수 있어요.": "You can change this anytime with 「Moves & expressions」 at the top right.",
+  "잇결 — 놀면, 진짜 유물이 내 박물관에": "Itgyeol — Play, and real treasures come to your museum",
   // 전래놀이 새 방식 (2026-11-23)
   "손가락을 위아래로 움직여 채를 대는 자리를 바꿔요": "Move your finger up and down to change where the stick touches",
   "다시 굴려요. 길을 미리 보고 채를 옮겨요": "Rolling again. Look ahead and move the stick",
@@ -906,18 +910,18 @@ const ui = {
   "먼저 위에서 작품을 하나 골라 주세요.": "Choose a work above first.",
   "잇결 AI": "Itgyeol AI",
   "잇결 AI · 길 안내": "Itgyeol AI · Guide",
-  "데모 둘러보기": "Demo tour",
+  "같이 둘러보기": "Guided tour",
   "화면을 불러오는 중이라 이 곳은 건너뛸게.": "This screen is still loading, so let's skip this stop.",
-  "데모 둘러보기 끝! 열두 곳을 다 돌았어. 이제 마음 가는 판부터 놀아 봐. 아무 버튼에나 마우스를 올리면 뭔지 알려 줄게.": "Demo tour done! You've visited all twelve places. Now play whichever board you like. Hover over any button and I'll tell you what it is.",
+  "같이 둘러보기 끝! 열두 곳을 다 돌았어. 이제 마음 가는 판부터 놀아 봐. 아무 버튼에나 마우스를 올리면 뭔지 알려 줄게.": "Guided tour done! You've visited all twelve places. Now play whichever board you like. Hover over any button and I'll tell you what it is.",
   "잇결 AI · 오늘의 길 결산": "Itgyeol AI · Today's tour",
   "마음대로 놀아 볼게": "I'll play on my own",
   "처음이야? 잇결을 같이 둘러볼까?": "First time? Shall we look around Itgyeol together?",
   "여섯 판부터 전시까지 같이 걸어 · 언제든 그만 볼 수 있어": "From the six boards to the exhibition · stop any time",
-  "설명은 끌게. 마음대로 놀아 봐. 다시 보고 싶으면 오른쪽 위 「✦ 데모 길 안내 켜기」를 눌러.": "I'll turn the explanations off. Play as you like. To see them again, press 「✦ Turn on demo guide」 at the top right.",
+  "설명은 끌게. 마음대로 놀아 봐. 다시 보고 싶으면 오른쪽 위 「✦ 길 안내 켜기」를 눌러.": "I'll turn the explanations off. Play as you like. To see them again, press 「✦ Turn on guide」 at the top right.",
   "설명 없이 둘러볼게": "Look around without explanations",
   "설명 글은 끄고 바로 놀아 보기": "Turn off explanations and just play",
-  "데모 길 안내 켜기": "Turn on demo guide",
-  "데모 길 안내": "Demo guide",
+  "길 안내 켜기": "Turn on guide",
+  "길 안내": "Guide",
   // 풍이와 결이의 길 안내(2026-10-28)
   "10분 자세히": "10-minute full tour",
   "10분 자세히 이어 가기": "Continue to the 10-minute tour",
