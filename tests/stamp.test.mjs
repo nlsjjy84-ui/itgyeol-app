@@ -1,7 +1,7 @@
 // 「내 도장 만들어 찍기」 — 한글 조합과 찍힌 자국 판정
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { compose, judgePrint, CHO, JUNG, JONG, decompose, parseWord, wordOf, MAX_LETTERS, sealRows, suggestSize, SIZES_PUN, STAMP_FONTS, canAddIn, withIn } from '../src/utils/stamp.js';
+import { compose, judgePrint, CHO, JUNG, JONG, decompose, parseWord, wordOf, MAX_LETTERS, sealRows, suggestSize, SIZES_PUN, STAMP_FONTS } from '../src/utils/stamp.js';
 
 test('한글 조합: 초성·중성·종성 번호로 바른 글자', () => {
   assert.equal(compose(0, 0, 0), '가');
@@ -90,13 +90,6 @@ test('추천 크기(푼): 기본 7~8푼, 아주 긴 이름만 10푼, 고를 수 
   for (let n = 1; n <= 8; n += 1) assert.ok(SIZES_PUN.includes(suggestSize(n)));
 });
 
-test('「인」 붙이기: 3·5·7자일 때만 붙고(도장 관행), 나머지는 그대로', () => {
-  assert.deepEqual([1, 2, 3, 4, 5, 6, 7, 8].map(canAddIn), [false, false, true, false, true, false, true, false]);
-  assert.equal(withIn('장주영', true), '장주영인');
-  assert.equal(withIn('크리스토퍼', true), '크리스토퍼인');
-  assert.equal(withIn('장주영', false), '장주영');
-  assert.equal(withIn('주영', true), '주영');
-  assert.equal(withIn('가나다라마바사아', true), '가나다라마바사아');
-  assert.deepEqual(sealRows(withIn('장주영', true)), ['장주', '영인']);
+test('글씨체는 5종', () => {
   assert.equal(new Set(STAMP_FONTS).size, 5);
 });

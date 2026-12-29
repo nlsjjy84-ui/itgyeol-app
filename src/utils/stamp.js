@@ -91,13 +91,3 @@ export function suggestSize(n) {
 // 2026-12-29 글씨체: 사용자가 고른다(추천 없음 — 글자 수별로 어울리는 서체를 정한 자료를 찾지 못해 근거 없는 ★은 뺐다)
 // round 둥근 글씨(잇결 기본) · myeongjo 명조 · song 옛 활자(송명) · brush 붓글씨 · gothic 굵은 고딕
 export const STAMP_FONTS = ['round', 'myeongjo', 'song', 'brush', 'gothic'];
-
-// 「인(印)」 붙이기 — 도장 관행: 세 글자 이름 + 인 = 네 글자([아무개인]),
-// 전자도장도 5·7글자는 「인」을 붙여 6·8글자로 칸을 맞춘다. 홀수(3·5·7자)일 때만 고를 수 있다.
-export function canAddIn(n) {
-  return n === 3 || n === 5 || n === 7;
-}
-export function withIn(word, on) {
-  const n = Array.from(String(word || '')).length;
-  return on && canAddIn(n) ? `${word}인` : String(word || '');
-}

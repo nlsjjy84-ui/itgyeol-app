@@ -5,7 +5,7 @@ import SealButton from '../ui/SealButton';
 import { colors } from '../theme';
 import { play } from '../utils/sound';
 import { t as i18nT } from '../i18n';
-import { CHO, JUNG, JONG, compose, judgePrint, INK_ZONE, PRESS_ZONE, parseWord, wordOf, MAX_LETTERS, sealRows, SIZES_PUN, suggestSize, COIN_100_MM, STAMP_FONTS, canAddIn, withIn } from '../utils/stamp';
+import { CHO, JUNG, JONG, compose, judgePrint, INK_ZONE, PRESS_ZONE, parseWord, wordOf, MAX_LETTERS, sealRows, SIZES_PUN, suggestSize, COIN_100_MM, STAMP_FONTS } from '../utils/stamp';
 import { useFonts } from 'expo-font';
 import { SongMyung_400Regular } from '@expo-google-fonts/song-myung';
 import { BlackHanSans_400Regular } from '@expo-google-fonts/black-han-sans';
@@ -160,7 +160,6 @@ export default function StampPlay({ onDone }) {
   const [layout, setLayout] = useState('row'); // row(가로) | col(세로, 옛 낙관)
   const [pickedSize, setPickedSize] = useState(null); // null이면 글자 수에 맞춘 추천 크기
   const [font, setFont] = useState('round'); // 글씨체는 사용자가 고른다
-  const [addIn, setAddIn] = useState(false); // 「인」 붙이기(3·5·7자일 때)
   useFonts({ SongMyung_400Regular, BlackHanSans_400Regular });
   const [ink, setInk] = useState(0);
   const [result, setResult] = useState(null);
@@ -199,8 +198,7 @@ export default function StampPlay({ onDone }) {
     setActive(Math.max(0, i - 1));
     setTyped(wordOf(next));
   };
-  const nameLen = Array.from(glyph).length;
-  const sealWord = withIn(glyph, addIn); // 도장에 실제로 새길 글자(「인」을 붙였으면 포함)
+  const sealWord = glyph;
   const n = Array.from(sealWord).length;
   const groups = sealRows(sealWord);
   const recSize = suggestSize(n);
@@ -330,19 +328,6 @@ export default function StampPlay({ onDone }) {
               </Pressable>
             ))}
           </View>
-          {canAddIn(nameLen) ? (
-            <>
-              <Text style={st.lab}>{i18nT('「인(印)」 붙이기')}</Text>
-              <View style={st.row}>
-                {[[false, i18nT('이름만')], [true, i18nT('「{p0}인」으로', { p0: glyph })]].map(([v, label]) => (
-                  <Pressable key={String(v)} onPress={() => { play('tap'); setAddIn(v); }} style={[st.shapeBtn, addIn === v && st.jamoOn]}>
-                    <Text style={[st.jamoTxt, { fontSize: 15 }, addIn === v && { color: '#fff' }]}>{label}</Text>
-                  </Pressable>
-                ))}
-              </View>
-              <Text style={st.note}>{i18nT('도장집에서는 세 글자 이름에 「인」을 붙여 네 칸을 맞추기도 해요(5·7글자도 같은 방법으로 6·8칸).')}</Text>
-            </>
-          ) : null}
           <Text style={st.lab}>{i18nT('도장 모양')}</Text>
           <View style={st.row}>
             {[['square', i18nT('네모')], ['round', i18nT('동그라미')]].map(([id, label]) => (
