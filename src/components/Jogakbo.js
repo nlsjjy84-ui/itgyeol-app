@@ -65,6 +65,7 @@ const PRINT_WORD = {
   'jamo-munhwajae': '문화',
   'jamo-hangeulnal': '한글',
   metaltype: '직지',
+  stamp: '도장',
   woodblock: '경판',
   mirror: '거울',
   sentence: '서문',

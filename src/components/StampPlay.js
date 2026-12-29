@@ -1,0 +1,236 @@
+import React, { useMemo, useRef, useState } from 'react';
+import { View, StyleSheet, Pressable } from 'react-native';
+import Text from '../ui/Text';
+import SealButton from '../ui/SealButton';
+import { colors } from '../theme';
+import { play } from '../utils/sound';
+import { t as i18nT } from '../i18n';
+import { CHO, JUNG, JONG, compose, judgePrint, INK_ZONE, PRESS_ZONE } from '../utils/stamp';
+
+// 2026-12-29 「내 도장 만들어 찍기」
+// ① 자음·모음(·받침)을 골라 내 글자를 짓는다 → 도장에는 거울 글자로 새겨진다
+// ② 인주를 꾹 눌러 먹을 묻힌다(너무 적으면 흐리고, 너무 많으면 번진다)
+// ③ 종이를 꾹 눌러 찍는다(너무 약하면 연하고, 너무 오래 누르면 뭉개진다)
+// 찍힌 자국은 먹·힘·우연에 따라 사람마다 다르게 나온다 — 그대로 「나만의 낙관 도장」 굿즈가 된다.
+
+const SEAL = '#d6455a'; // 인주 빛
+const FILL_MS = 1600; // 꾹 누르면 이만큼 지나 가득(1.0)
+const MAX = 1.3;
+
+function useHold(onRelease) {
+  const [v, setV] = useState(0);
+  const t0 = useRef(0);
+  const raf = useRef(null);
+  const holding = useRef(false);
+  const loop = () => {
+    if (!holding.current) return;
+    const x = Math.min(MAX, (Date.now() - t0.current) / FILL_MS);
+    setV(x);
+    raf.current = requestAnimationFrame(loop);
+  };
+  return {
+    v,
+    reset: () => setV(0),
+    onPressIn: () => {
+      holding.current = true;
+      t0.current = Date.now();
+      setV(0);
+      raf.current = requestAnimationFrame(loop);
+    },
+    onPressOut: () => {
+      if (!holding.current) return;
+      holding.current = false;
+      if (raf.current) cancelAnimationFrame(raf.current);
+      const x = Math.min(MAX, (Date.now() - t0.current) / FILL_MS);
+      setV(x);
+      onRelease && onRelease(x);
+    },
+  };
+}
+
+function Gauge({ v, zone, label }) {
+  const pct = (x) => `${Math.max(0, Math.min(100, (x / MAX) * 100))}%`;
+  return (
+    <View style={st.gWrap}>
+      <Text style={st.gLabel}>{label}</Text>
+      <View style={st.gTrack}>
+        <View style={[st.gZone, { left: pct(zone[0]), width: `${((zone[1] - zone[0]) / MAX) * 100}%` }]} />
+        <View style={[st.gFill, { width: pct(v) }]} />
+      </View>
+      <Text style={st.gHint}>{i18nT('초록 칸에서 손을 떼요')}</Text>
+    </View>
+  );
+}
+
+function Row({ items, value, onPick, wide }) {
+  return (
+    <View style={st.row}>
+      {items.map(([g, code]) => (
+        <Pressable key={g + code} onPress={() => { play('tap'); onPick(code); }} style={[st.jamo, wide && st.jamoWide, value === code && st.jamoOn]}>
+          <Text style={[st.jamoTxt, value === code && { color: '#fff' }]}>{g === '없음' ? i18nT('없음') : g}</Text>
+        </Pressable>
+      ))}
+    </View>
+  );
+}
+
+export default function StampPlay({ onDone }) {
+  const [step, setStep] = useState('carve'); // carve | ink | press | result
+  const [cho, setCho] = useState(18); // ㅎ
+  const [jung, setJung] = useState(0); // ㅏ
+  const [jong, setJong] = useState(4); // ㄴ → 「한」
+  const [ink, setInk] = useState(0);
+  const [result, setResult] = useState(null);
+  const mistakes = useRef(0);
+  const seed = useRef(Math.random());
+  const glyph = compose(cho, jung, jong) || '한';
+
+  const inkHold = useHold((x) => {
+    setInk(x);
+    play('tap');
+    setStep('press');
+  });
+  const pressHold = useHold((x) => {
+    const r = judgePrint(ink, x);
+    seed.current = Math.random();
+    setResult({ ...r, ink, press: x });
+    setStep('result');
+    if (r.ok) {
+      play('stamp');
+      onDone && onDone({ mistakes: mistakes.current, glyph, clarity: r.clarity });
+    } else {
+      mistakes.current += 1;
+      play('fail');
+    }
+  });
+
+  // 찍힌 자국의 빈 점(먹이 안 묻은 자리) — 먹·힘에 따라 수가 달라지고, 자리는 매번 다르다
+  const specks = useMemo(() => {
+    if (!result) return [];
+    let s = Math.floor(seed.current * 2147483646) + 1;
+    const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+    const n = Math.round(6 + (1 - result.clarity) * 40 + (result.why === 'faint' ? 30 : 0));
+    return Array.from({ length: n }, () => ({ x: rnd() * 100, y: rnd() * 100, r: 2 + rnd() * 5 }));
+  }, [result]);
+
+  const why = result && result.why;
+  const msg = !result ? '' : result.ok
+    ? i18nT('세상에 하나뿐인 내 도장 자국이에요! 이 모양 그대로 낙관 도장 굿즈로 만들 수 있어요.')
+    : why === 'faint' ? i18nT('먹이 모자라 흐리게 찍혔어요. 인주를 조금 더 오래 눌러 봐요.')
+    : why === 'blot' ? i18nT('먹이 너무 많아 번졌어요. 인주를 조금 짧게 눌러 봐요.')
+    : why === 'light' ? i18nT('너무 살짝 눌러 연하게 찍혔어요. 종이를 조금 더 꾹 눌러 봐요.')
+    : i18nT('너무 오래 눌러 글자가 뭉개졌어요. 조금 짧게 눌러 봐요.');
+
+  return (
+    <View style={st.wrap}>
+      {/* 도장(거울 글자)과 종이 */}
+      <View style={st.stage}>
+        <View style={st.sealCol}>
+          <Text style={st.cap}>{i18nT('내 도장 (거울 글자)')}</Text>
+          <View style={[st.seal, step === 'press' && { borderColor: SEAL }]}>
+            <Text style={[st.sealGlyph, { transform: [{ scaleX: -1 }] }]}>{glyph}</Text>
+            {ink > 0 && step !== 'carve' ? <View style={[st.inked, { opacity: Math.min(0.55, ink * 0.5) }]} /> : null}
+          </View>
+        </View>
+        <View style={st.sealCol}>
+          <Text style={st.cap}>{i18nT('종이에 찍힌 모양')}</Text>
+          <View style={st.paper}>
+            {result ? (
+              <View style={[st.print, {
+                opacity: Math.max(0.25, Math.min(1, 0.35 + result.clarity * 0.65)),
+                transform: [{ rotate: `${(seed.current - 0.5) * 8}deg` }, { scale: result.why === 'smudge' || result.why === 'blot' ? 1.06 : 1 }],
+              }]}>
+                <Text style={[st.printGlyph, (why === 'blot' || why === 'smudge') && st.blur]}>{glyph}</Text>
+                {specks.map((p, i) => (
+                  <View key={i} style={{ position: 'absolute', left: `${p.x}%`, top: `${p.y}%`, width: p.r, height: p.r, borderRadius: p.r, backgroundColor: '#fffaf2' }} />
+                ))}
+              </View>
+            ) : (
+              <Text style={st.paperHint}>{i18nT('여기에 찍혀요')}</Text>
+            )}
+          </View>
+        </View>
+      </View>
+
+      {step === 'carve' ? (
+        <>
+          <Text style={st.stepT}>{i18nT('① 도장에 새길 내 글자를 지어요')}</Text>
+          <Text style={st.lab}>{i18nT('첫소리(자음)')}</Text>
+          <Row items={CHO} value={cho} onPick={setCho} />
+          <Text style={st.lab}>{i18nT('가운뎃소리(모음)')}</Text>
+          <Row items={JUNG} value={jung} onPick={setJung} />
+          <Text style={st.lab}>{i18nT('받침')}</Text>
+          <Row items={JONG} value={jong} onPick={setJong} wide />
+          <Text style={st.note}>{i18nT('도장에는 거울에 비친 모양으로 새겨요. 찍으면 바로 읽혀요.')}</Text>
+          <SealButton label={i18nT('「{p0}」 새기기', { p0: glyph })} onPress={() => { play('clankWood'); setStep('ink'); }} />
+        </>
+      ) : null}
+
+      {step === 'ink' ? (
+        <>
+          <Text style={st.stepT}>{i18nT('② 인주를 꾹 눌러 먹을 묻혀요')}</Text>
+          <Pressable onPressIn={inkHold.onPressIn} onPressOut={inkHold.onPressOut} style={st.pad} accessibilityRole="button" accessibilityLabel={i18nT('인주 누르기')}>
+            <Text style={st.padTxt}>{i18nT('인주 — 꾹 누르고 있다가 떼기')}</Text>
+          </Pressable>
+          <Gauge v={inkHold.v} zone={INK_ZONE} label={i18nT('먹 양')} />
+        </>
+      ) : null}
+
+      {step === 'press' ? (
+        <>
+          <Text style={st.stepT}>{i18nT('③ 종이를 꾹 눌러 찍어요')}</Text>
+          <Pressable onPressIn={pressHold.onPressIn} onPressOut={pressHold.onPressOut} style={[st.pad, st.padPaper]} accessibilityRole="button" accessibilityLabel={i18nT('도장 찍기')}>
+            <Text style={[st.padTxt, { color: colors.ink }]}>{i18nT('종이 — 꾹 누르고 있다가 떼기')}</Text>
+          </Pressable>
+          <Gauge v={pressHold.v} zone={PRESS_ZONE} label={i18nT('누르는 힘')} />
+        </>
+      ) : null}
+
+      {step === 'result' ? (
+        <>
+          <Text style={[st.msg, { color: result.ok ? colors.green : colors.accentDeep }]}>{msg}</Text>
+          <View style={st.btns}>
+            {result.ok ? null : (
+              <SealButton label={i18nT('다시 찍기')} onPress={() => { inkHold.reset(); pressHold.reset(); setInk(0); setResult(null); setStep('ink'); }} />
+            )}
+            <SealButton variant="paper" label={i18nT('다른 글자 새기기')} onPress={() => { inkHold.reset(); pressHold.reset(); setInk(0); setResult(null); setStep('carve'); }} />
+          </View>
+        </>
+      ) : null}
+    </View>
+  );
+}
+
+const st = StyleSheet.create({
+  wrap: { gap: 10, alignItems: 'stretch' },
+  stage: { flexDirection: 'row', gap: 12, justifyContent: 'center' },
+  sealCol: { alignItems: 'center', gap: 6, flex: 1 },
+  cap: { fontSize: 12, color: colors.muted, fontWeight: '700' },
+  seal: { width: 110, height: 110, borderRadius: 22, backgroundColor: '#f6e3c4', borderWidth: 3, borderColor: '#e8cfa5', alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  sealGlyph: { fontSize: 64, lineHeight: 74, color: '#8a5a2b', fontWeight: '700' },
+  inked: { position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: SEAL },
+  paper: { width: 120, height: 120, borderRadius: 18, backgroundColor: '#fffaf2', borderWidth: 1, borderColor: colors.borderSoft, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  paperHint: { fontSize: 12, color: colors.muted },
+  print: { width: 96, height: 96, borderRadius: 16, borderWidth: 5, borderColor: SEAL, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  printGlyph: { fontSize: 58, lineHeight: 68, color: SEAL, fontWeight: '700' },
+  blur: { textShadowColor: SEAL, textShadowRadius: 6, textShadowOffset: { width: 0, height: 0 } },
+  stepT: { fontSize: 16, fontWeight: '800', color: colors.ink, marginTop: 4 },
+  lab: { fontSize: 12.5, color: colors.muted, fontWeight: '700' },
+  row: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  jamo: { width: 40, height: 40, borderRadius: 14, backgroundColor: colors.paper, borderWidth: 1.5, borderColor: colors.border, alignItems: 'center', justifyContent: 'center' },
+  jamoWide: { width: 48 },
+  jamoOn: { backgroundColor: colors.accent, borderColor: colors.accent },
+  jamoTxt: { fontSize: 18, fontWeight: '700', color: colors.ink },
+  note: { fontSize: 12.5, color: colors.muted, lineHeight: 18 },
+  pad: { height: 110, borderRadius: 26, backgroundColor: SEAL, alignItems: 'center', justifyContent: 'center' },
+  padPaper: { backgroundColor: '#fff3d9', borderWidth: 2, borderColor: '#f0d49a' },
+  padTxt: { color: '#fff', fontSize: 17, fontWeight: '800' },
+  gWrap: { gap: 4 },
+  gLabel: { fontSize: 12.5, fontWeight: '700', color: colors.ink },
+  gTrack: { height: 16, borderRadius: 8, backgroundColor: colors.borderSoft, overflow: 'hidden', position: 'relative' },
+  gZone: { position: 'absolute', top: 0, bottom: 0, backgroundColor: '#bfe5c6' },
+  gFill: { position: 'absolute', left: 0, top: 4, bottom: 4, borderRadius: 4, backgroundColor: colors.accent },
+  gHint: { fontSize: 11.5, color: colors.muted },
+  msg: { fontSize: 14.5, fontWeight: '800', textAlign: 'center', lineHeight: 21 },
+  btns: { gap: 8 },
+});

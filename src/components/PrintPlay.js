@@ -5,6 +5,7 @@ import Frame from '../ui/Frame';
 import { colors } from '../theme';
 import { play } from '../utils/sound';
 import { t as i18nT } from '../i18n';
+import StampPlay from './StampPlay';
 
 // 인쇄 판의 "자모 맞추기"가 아닌 놀이들 — 글자를 끌어다 놓는 것 말고도 인쇄·훈민정음을 만나는 길이 여럿 있다.
 //  · mirror   : 활자는 거울에 비친 글자로 새긴다 → 찍으면 어떻게 나올까?
@@ -219,6 +220,7 @@ export default function PrintPlay({ mode, color, onDone, resetKey }) {
   const props = { color, accent, onDone };
   return (
     <Frame style={styles.frame}>
+      {mode === 'stamp' ? <StampPlay key={resetKey} {...props} /> : null}
       {mode === 'mirror' ? <MirrorPlay key={resetKey} {...props} /> : null}
       {mode === 'sentence' ? <SentencePlay key={resetKey} {...props} /> : null}
       {mode === 'shape' ? <ShapePlay key={resetKey} {...props} /> : null}

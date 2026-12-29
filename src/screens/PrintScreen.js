@@ -46,8 +46,9 @@ const JAMO_PALETTE = [
 // 없는 2종(소고·비녀)만, 성인반은 받침·겹모음이 섞인 전체 목록을 돈다.
 // (metaltype=4, woodblock=5, 보물=5, 문화재=7, 한글날=9, 풍물놀이=11)
 const ROUND_ORDER_BY_TIER = {
-  아동반: ['jamo-sogo', 'mirror', 'jamo-binyeo', 'shape'],
+  아동반: ['stamp', 'jamo-sogo', 'mirror', 'jamo-binyeo', 'shape'], // 2026-12-29 「내 도장」을 맨 앞에
   성인반: [
+    'stamp',
     'metaltype',
     'mirror',
     'woodblock',

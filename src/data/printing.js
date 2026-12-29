@@ -123,6 +123,18 @@ const sogo = wordPositions(SOGO);
 const binyeo = wordPositions(BINYEO);
 
 export const PRINTING_TYPES = [
+  // 2026-12-29: 첫 놀이 — 내 글자를 지어 도장에 새기고, 인주를 묻혀 찍는다(찍힌 자국이 그대로 낙관 도장 굿즈)
+  {
+    id: 'stamp',
+    name: '내 도장 만들어 찍기',
+    tag: '내 도장',
+    level: 'easy',
+    mode: 'stamp',
+    description: '자음과 모음으로 내 글자를 지어 도장에 새기고, 인주를 묻혀 꾹 찍어요. 먹의 양과 누르는 힘에 따라 찍힌 자국이 사람마다 달라요.',
+    tokens: [],
+    positions: [],
+    tip: '도장은 거울 글자로 새겨야 찍었을 때 바로 읽혀요. 아이와 함께 이름 첫 글자를 지어 보면 좋아해요.',
+  },
   {
     id: 'jamo-sogo',
     name: '훈민정음 자모 배열 - 소고',
