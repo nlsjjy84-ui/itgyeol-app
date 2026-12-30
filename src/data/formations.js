@@ -266,7 +266,8 @@ export const FORMATIONS = [
     name: '학익진(鶴翼陣)',
     tag: '역사 진법',
     level: 'hard',
-    mechanic: 'wingMirror',
+    // 2026-12-30 한산도대첩 그대로: 좁은 견내량에서 넓은 바다로 끌어낸 뒤 학익진으로 에워쌈 — 대금 숨(꾹 누르기)으로 날개를 펴고, 넓은 바다에서 놓아 접는다.
+    mechanic: 'hagikDaegeum',
     description:
       '이순신 장군이 한산도 대첩에서 사용한 것으로 유명한 대형으로, 학이 날개를 펼친 모습처럼 가운데에서 좌우로 넓게 벌어져 상대를 감싸듯 에워쌉니다.',
     positions: craneWingPositions(10),

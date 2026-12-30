@@ -76,3 +76,33 @@ test('고사리꺾기: 앞소리가 끝난 뒤 받으면 한 명씩 넘어가고
   await expect(page.getByTestId('gosari-result')).toBeVisible({ timeout: 40000 });
   await expect(page.getByTestId('gosari-result')).toContainText('내 최고 기록!');
 });
+
+test('학익진: 넓은 바다에서 숨을 놓으면 에워싸고, 끝나면 별과 내 기록 (2026-12-30)', async ({ page }) => {
+  await openHome(page);
+  await enterBoard(page, '진법');
+  const name = '학익진(鶴翼陣)';
+  const tile = page.getByText(name, { exact: true }).filter({ visible: true }).first();
+  if (!(await tile.isVisible().catch(() => false))) await press(page, page.getByText(/다른 놀이 고르기/).filter({ visible: true }).first());
+  await press(page, page.getByText(name, { exact: true }).filter({ visible: true }).first());
+  await press(page, page.getByText('시작하기', { exact: true }).filter({ visible: true }).first());
+  const n = await page.evaluate(async () => {
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+    const cnt = () => { const el = document.querySelector('[data-testid="hagik-count"]'); return el ? parseInt(el.innerText, 10) : -1; };
+    const ey = () => { const sea = document.querySelector('[data-testid="hagik-sea"]'); if (!sea) return -1; const e = [...sea.querySelectorAll('div')].find((d) => getComputedStyle(d).backgroundColor === 'rgb(217, 83, 79)'); return e ? (parseFloat(e.style.top) + 9 - 34) / 194 : -1; };
+    const kd = () => window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space', key: ' ' }));
+    const ku = () => window.dispatchEvent(new KeyboardEvent('keyup', { code: 'Space', key: ' ' }));
+    let holding = false;
+    const t0 = Date.now();
+    while (Date.now() - t0 < 60000) {
+      const y = ey();
+      if (!holding && y >= 0.22 && y < 0.5) { kd(); holding = true; }
+      if (holding && y >= 0.68) { ku(); holding = false; await sleep(300); }
+      if (cnt() >= 8 && !holding) break;
+      await sleep(15);
+    }
+    return cnt();
+  });
+  expect(n).toBeGreaterThanOrEqual(8);
+  await expect(page.getByTestId('hagik-result')).toBeVisible({ timeout: 40000 });
+  await expect(page.getByTestId('hagik-result')).toContainText('내 최고 기록!');
+});
