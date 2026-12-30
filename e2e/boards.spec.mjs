@@ -253,6 +253,7 @@ test('글자 키우기: 첫 판은 ㄴ 두 개 — 같은 자리에 떨어뜨리
   const [ch, x] = (await jm(page)).balls[0];
   expect(ch).toBe('ㄴ');
   expect(Math.abs(x - 80)).toBeLessThanOrEqual(3); // 누른 자리에 떨어졌다
+  await expect(page.getByTestId('jm-slot-empty')).toHaveCount(2); // 「비녀」의 ㄴ 칸으로 바로 빠지지 않는다(둘을 붙여 보게)
   await dropAt(page, 80);
   await expect.poll(async () => (await jm(page)).balls.map((b) => b[0])).toEqual(['ㄷ']);
   await expect(page.getByTestId('jm-msg')).not.toHaveText('같은 글자끼리 붙여 보세요');
@@ -264,9 +265,10 @@ test('글자 키우기: 시간 제한이 있으면 저절로 떨어진다 (2026-
 });
 
 test('글자 키우기: 낱말 칸이 채워지고, 넘치면 별과 내 기록 — 완성이 기록되고 다음 놀이도 이어진다 (2026-12-30)', async ({ page }) => {
+  test.slow(); // 나오는 글자가 매번 달라 걸리는 시간이 들쭉날쭉하다
   await openMerge(page, { tier: '아동반' });
-  await expect(page.getByTestId('jm-word')).toHaveText('소고');
-  await expect(page.getByTestId('jm-slot-empty')).toHaveCount(2); // ㅅ·ㄱ
+  await expect(page.getByTestId('jm-word')).toHaveText('비녀');
+  await expect(page.getByTestId('jm-slot-empty')).toHaveCount(2); // ㅂ·ㄴ
   let seenOne = false; // 두 칸 가운데 한 칸만 찬 때를 보았는지
   for (let i = 0; i < 40; i += 1) {
     const s = await jm(page);
@@ -274,15 +276,17 @@ test('글자 키우기: 낱말 칸이 채워지고, 넘치면 별과 내 기록 
       seenOne = true;
       await expect(page.getByTestId('jm-slot-empty')).toHaveCount(1);
       await expect(page.getByTestId('jm-slot-full')).toHaveCount(1);
-      expect(s.balls.map((b) => b[0]), '칸을 채운 글자는 통에서 빠진다').not.toContain(s.need[0] === 'ㅅ' ? 'ㄱ' : 'ㅅ');
+      expect(s.balls.map((b) => b[0]), '칸을 채운 글자는 통에서 빠진다').not.toContain(s.need[0] === 'ㅂ' ? 'ㄴ' : 'ㅂ');
     }
     if (s.words >= 1) break;
-    await dropAt(page, 40 + (i % 5) * 50);
+    // 같은 글자가 있으면 그 위에, 없으면 빈 곳에 — ㅁ 둘을 붙여야 ㅂ이 나온다
+    const mate = s.balls.filter((b) => b[0] === s.held).sort((a, b) => a[2] - b[2])[0];
+    await dropAt(page, mate ? mate[1] : 40 + (i % 5) * 50);
     await page.waitForTimeout(700); // 바닥에 닿을 때까지
   }
   expect(seenOne).toBe(true);
   expect((await jm(page)).words).toBe(1);
-  await expect(page.getByTestId('jm-word')).toHaveText('비녀'); // 빛난 뒤 다음 낱말로
+  await expect(page.getByTestId('jm-word')).toHaveText('소고'); // 빛난 뒤 다음 낱말로
   await fillUp(page);
   const result = page.getByTestId('jm-result');
   await expect(result).toContainText(/^[★]{1,3}[☆]{0,2}낱말 [1-9]\d*개를 완성했어요내 최고 기록!/);

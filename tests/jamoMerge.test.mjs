@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {
   ROWS, BASES, WORDS, OVER_SEC, LINE_Y, BOX_W, BOX_H,
   mergeOf, baseOf, wordAt, slotsOf, neededOf, fillSlots, pickNext, dropLimitSec,
-  makeBall, stepBalls, mergeTouching, checkOver,
+  makeBall, stepBalls, mergeTouching, checkOver, guideHolds,
 } from '../src/utils/jamoMerge.js';
 import { PRINTING_TYPES } from '../src/data/printing.js';
 
@@ -32,15 +32,26 @@ test('합치기: 같은 글자 둘만 다음 단계가 되고, 마지막 단계�
 });
 
 test('낱말: 순서와 빈칸(모음·ㄹ은 채워 두고 나머지 자음만)', () => {
-  assert.deepEqual(WORDS.map((w) => w.word), ['소고', '비녀', '보물', '한글날', '문화재', '풍물놀이']);
-  assert.deepEqual(WORDS.map((w) => neededOf(slotsOf(w)).join('')), ['ㅅㄱ', 'ㅂㄴ', 'ㅂㅁ', 'ㅎㄴㄱㄴ', 'ㅁㄴㅎㅈ', 'ㅍㅇㅁㄴㅇ']);
-  assert.equal(wordAt(6).word, '소고');
+  assert.deepEqual(WORDS.map((w) => w.word), ['비녀', '소고', '보물', '한글날', '문화재', '풍물놀이']);
+  assert.deepEqual(WORDS.map((w) => neededOf(slotsOf(w)).join('')), ['ㅂㄴ', 'ㅅㄱ', 'ㅂㅁ', 'ㅎㄴㄱㄴ', 'ㅁㄴㅎㅈ', 'ㅍㅇㅁㄴㅇ']);
+  assert.equal(wordAt(6).word, '비녀');
   assert.equal(wordAt(11).word, '풍물놀이');
 });
 
 test('낱말: 예전 자모 배열 판의 조각과 같다', () => {
-  const ids = ['jamo-sogo', 'jamo-binyeo', 'jamo-bomul', 'jamo-hangeulnal', 'jamo-munhwajae', 'jamo-pungmulnori'];
+  const ids = ['jamo-binyeo', 'jamo-sogo', 'jamo-bomul', 'jamo-hangeulnal', 'jamo-munhwajae', 'jamo-pungmulnori'];
   ids.forEach((id, i) => assert.deepEqual(slotsOf(WORDS[i]).map((s) => s.ch), PRINTING_TYPES.find((t) => t.id === id).tokens, id));
+});
+
+test('첫 낱말은 기본 글자만으로 채울 수 없다 — 한 번은 합쳐야 통과한다', () => {
+  assert.ok(neededOf(slotsOf(wordAt(0))).some((ch) => !BASES.includes(ch)));
+});
+
+test('첫 판 안내: ㄴ 두 개가 다 내려앉을 때까지만 칸 채우기를 미룬다', () => {
+  assert.equal(guideHolds([]), true);
+  assert.equal(guideHolds([landed(1, 'ㄴ')]), true);
+  assert.equal(guideHolds([landed(1, 'ㄴ'), makeBall(2, 'ㄴ', 200)]), true);
+  assert.equal(guideHolds([landed(1, 'ㄴ'), landed(2, 'ㄴ', 200)]), false);
 });
 
 test('칸 채우기: 내려앉은 글자가 한 칸씩만 채우고 통에서 빠진다', () => {

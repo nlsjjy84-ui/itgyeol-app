@@ -30,9 +30,10 @@ export function mergeOf(a, b) {
 }
 
 // ── 오늘의 낱말 ── 음절마다 [첫소리, 가운뎃소리, 받침]
+// 첫 낱말은 「비녀」 — ㅂ은 ㅁ 둘을 합쳐야 나오므로, 누구나 가획을 한 번은 해 보고 통과한다(장주영 결정)
 export const WORDS = [
-  { word: '소고', syl: [['ㅅ', 'ㅗ'], ['ㄱ', 'ㅗ']] },
   { word: '비녀', syl: [['ㅂ', 'ㅣ'], ['ㄴ', 'ㅕ']] },
+  { word: '소고', syl: [['ㅅ', 'ㅗ'], ['ㄱ', 'ㅗ']] },
   { word: '보물', syl: [['ㅂ', 'ㅗ'], ['ㅁ', 'ㅜ', 'ㄹ']] },
   { word: '한글날', syl: [['ㅎ', 'ㅏ', 'ㄴ'], ['ㄱ', 'ㅡ', 'ㄹ'], ['ㄴ', 'ㅏ', 'ㄹ']] },
   { word: '문화재', syl: [['ㅁ', 'ㅜ', 'ㄴ'], ['ㅎ', 'ㅘ'], ['ㅈ', 'ㅐ']] },
@@ -64,6 +65,14 @@ export function fillSlots(slots, balls) {
     return false;
   });
   return { slots: next, balls: rest, taken };
+}
+
+/**
+ * 첫 판 안내: 먼저 나온 ㄴ 두 개가 다 내려앉을 때까지는 칸을 채우지 않는다.
+ * (「비녀」에 ㄴ이 필요해서, 그냥 두면 첫 ㄴ이 바로 빠져 둘을 붙여 볼 수 없다)
+ */
+export function guideHolds(balls) {
+  return balls.length < 2 || balls.some((b) => !b.landed);
 }
 
 // ── 다음에 나올 글자 ── 지금 낱말에 필요한 줄의 기본 글자가 4배 더 자주 나온다(막히지 않게)

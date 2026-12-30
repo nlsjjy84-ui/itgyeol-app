@@ -11,7 +11,7 @@ import { t as i18nT } from '../../i18n';
 import {
   ROWS, OLD_LETTER, BOX_W, BOX_H, LINE_Y, DROP_Y,
   baseOf, stageOf, radiusOf, clampX, wordAt, slotsOf, neededOf, fillSlots, pickNext, dropLimitSec,
-  makeBall, stepBalls, mergeTouching, checkOver,
+  makeBall, stepBalls, mergeTouching, checkOver, guideHolds,
 } from '../../utils/jamoMerge';
 import { starsFor, nextBest, loadBest, saveBest } from '../../utils/bestScore';
 
@@ -102,7 +102,7 @@ export default function JamoMergeGame({ onDone, onReplay }) {
     const held = first ? 'ㄴ' : pickNext(need);
     return {
       balls: [], id: 1, words: 0, slots, held, next: first ? 'ㄴ' : pickNext(need), x: BOX_W / 2,
-      cool: 0, wait: 0, cheer: 0, fx: [], guide: first, warn: false, press: false,
+      cool: 0, wait: 0, cheer: 0, fx: [], guide: first, hold: first, warn: false, press: false,
     };
   };
   if (!g.current) g.current = fresh();
@@ -196,13 +196,15 @@ export default function JamoMergeGame({ onDone, onReplay }) {
     if (m.merged.length) {
       play('tap');
       s.guide = false;
+      s.hold = false;
       m.merged.forEach((b) => s.fx.push({ id: b.id, x: b.x, y: b.y, r: b.r, t: FX_SEC }));
     }
 
+    if (s.hold) s.hold = guideHolds(s.balls);
     if (s.cheer > 0) {
       s.cheer -= dt;
       if (s.cheer <= 0) s.slots = slotsOf(wordAt(s.words));
-    } else {
+    } else if (!s.hold) {
       const f = fillSlots(s.slots, s.balls);
       if (f.taken.length) {
         s.slots = f.slots;
