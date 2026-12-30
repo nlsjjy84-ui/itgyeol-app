@@ -14,6 +14,7 @@ import PuzzleFitGame from '../components/jinbeop/PuzzleFitGame';
 import DrawShapeGame from '../components/jinbeop/DrawShapeGame';
 import WingMirrorGame from '../components/jinbeop/WingMirrorGame';
 import GiwaBridgeGame from '../components/jinbeop/GiwaBridgeGame';
+import GosariCallGame from '../components/jinbeop/GosariCallGame';
 import { colors } from '../theme';
 import ScreenHeader from '../ui/ScreenHeader';
 import MissionGate from '../ui/Mission';
@@ -56,6 +57,7 @@ const MECHANIC_HINT = {
   puzzleFit: '조각을 점선 자리로 옮겨서 퍼즐처럼 맞춰 보자 🧩',
   drawMatch: '15초 동안 이 모양을 손으로 쓱쓱 그려 보자 ✏️',
   wingMirror: '한쪽 날개를 벌리면 반대쪽도 거울처럼 같이 벌어져요.',
+  gosariCall: '앞소리가 메기면 「강강술래!」로 받아 줄을 고사리처럼 말아 보자 🌿',
   giwaBridge: '공주가 지나간 사람을 맨 앞으로 보내 다리를 끝없이 이어 보자 👑',
 };
 
@@ -349,6 +351,13 @@ export default function JinbeopScreen({ navigation }) {
                       onSuccess={completeSuccessSpecial}
                       onFail={failSpecial}
                     />
+                    {completionEffect}
+                  </View>
+                );
+              case 'gosariCall':
+                return (
+                  <View style={styles.specialArea}>
+                    <GosariCallGame key={mechanicKey} color={ohang.color} onSuccess={completeSuccessSpecial} onFail={failSpecial} />
                     {completionEffect}
                   </View>
                 );

@@ -55,3 +55,24 @@ test('기와밟기: 지나간 사람을 앞으로 보내면 공주가 계속 걷
   await expect(page.getByTestId('giwa-result')).toContainText('★');
   await expect(page.getByTestId('giwa-result')).toContainText('내 최고 기록!');
 });
+
+test('고사리꺾기: 앞소리가 끝난 뒤 받으면 한 명씩 넘어가고, 끝나면 별과 내 기록 (2026-12-30)', async ({ page }) => {
+  await openHome(page);
+  await enterBoard(page, '진법');
+  const tile = page.getByText('고사리꺾기', { exact: true }).filter({ visible: true }).first();
+  if (!(await tile.isVisible().catch(() => false))) await press(page, page.getByText(/다른 놀이 고르기/).filter({ visible: true }).first());
+  await press(page, page.getByText('고사리꺾기', { exact: true }).filter({ visible: true }).first());
+  await press(page, page.getByText('시작하기', { exact: true }).filter({ visible: true }).first());
+  const n = await page.evaluate(async () => {
+    const sleep = (ms) => new Promise((res) => setTimeout(res, ms));
+    const cnt = () => { const el = document.querySelector('[data-testid="gosari-count"]'); return el ? parseInt(el.innerText, 10) : -1; };
+    const bub = () => { const el = document.querySelector('[data-testid="gosari-bubble"]'); return el ? el.innerText : ''; };
+    const press = () => window.dispatchEvent(new KeyboardEvent('keydown', { code: 'Space', key: ' ' }));
+    const t0 = Date.now();
+    while (Date.now() - t0 < 60000) { if (bub().includes('이제 내 차례')) { await sleep(100); press(); await sleep(250); } if (cnt() >= 10) break; await sleep(25); }
+    return cnt();
+  });
+  expect(n).toBeGreaterThanOrEqual(10);
+  await expect(page.getByTestId('gosari-result')).toBeVisible({ timeout: 40000 });
+  await expect(page.getByTestId('gosari-result')).toContainText('내 최고 기록!');
+});
