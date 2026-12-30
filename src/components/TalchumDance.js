@@ -256,6 +256,7 @@ export default function TalchumDance({ stage, onDone, resetKey }) {
                 accessibilityRole="button"
                 accessibilityLabel={t(LANE_NAME[lane])}
                 onPressIn={() => dance(lane)}
+                delayPressIn={0} // 2026-12-30 아주 짧은 톡(0.05초 미만)도 놓치지 않게 — 기본 50ms 지연 때문에 빠른 탭이 빠짐(오행진 시험에서 확인, react-native-web PressResponder 기본값)
                 style={[s.lane, li > 0 && s.laneSep]}
               >
                 <View style={[s.hitLine, flashOn && s.hitLineOn]} />

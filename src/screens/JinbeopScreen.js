@@ -16,6 +16,8 @@ import WingMirrorGame from '../components/jinbeop/WingMirrorGame';
 import GiwaBridgeGame from '../components/jinbeop/GiwaBridgeGame';
 import GosariCallGame from '../components/jinbeop/GosariCallGame';
 import HagikDaegeumGame from '../components/jinbeop/HagikDaegeumGame';
+import OhaengjinGame from '../components/jinbeop/OhaengjinGame';
+import HyeongmyeongGame from '../components/jinbeop/HyeongmyeongGame';
 import { colors } from '../theme';
 import ScreenHeader from '../ui/ScreenHeader';
 import MissionGate from '../ui/Mission';
@@ -61,6 +63,8 @@ const MECHANIC_HINT = {
   gosariCall: '앞소리가 메기면 「강강술래!」로 받아 줄을 고사리처럼 말아 보자 🌿',
   hagikDaegeum: '대금 숨을 길게 불듯 꾹 눌러 날개를 펴고, 적선이 넓은 바다에 들어오면 놓아 에워싸 보자 🕊️',
   giwaBridge: '공주가 지나간 사람을 맨 앞으로 보내 다리를 끝없이 이어 보자 👑',
+  ohaengPick: '적이 오는 진을 보고, 그 진을 이기는 진을 골라 보자 ⚔️',
+  flagSignal: '장수가 든 깃발 순서를 기억했다가 똑같이 들어 보자 🚩',
 };
 
 // [아동반/성인반 실제 차등화] 훈민정음 화면과 같은 축으로, 반(tier)마다 도전 순서 자체가
@@ -68,7 +72,7 @@ const MECHANIC_HINT = {
 // 더 복잡한 모양(고사리꺾기·기와밟기·학익진·방진)까지 포함한 전체를 돈다.
 const ROUND_ORDER_BY_TIER = {
   아동반: ['wonjin', 'eulja', 'iljajin'],
-  성인반: ['wonjin', 'eulja', 'gosari', 'giwa', 'hagikjin', 'bangjin', 'iljajin'],
+  성인반: ['wonjin', 'eulja', 'ohaengjin', 'hyeongmyeong', 'hagikjin', 'bangjin', 'iljajin'], // 2026-12-30 고사리꺾기·기와밟기 → 오행진·형명
 };
 
 export default function JinbeopScreen({ navigation }) {
@@ -99,7 +103,7 @@ export default function JinbeopScreen({ navigation }) {
   // [아동반/성인반 실제 차등화] 아동반은 인원 적고 모양 단순한 진법(level:'easy')만,
   // 성인반은 전체를 고를 수 있다.
   const availableFormations = useMemo(
-    () => FORMATIONS.filter((f) => tier === '성인반' || f.level !== 'hard'),
+    () => FORMATIONS.filter((f) => !f.retired && (tier === '성인반' || f.level !== 'hard')),
     [tier]
   );
   const formation = availableFormations[formationIdx] || availableFormations[0];
@@ -191,8 +195,8 @@ export default function JinbeopScreen({ navigation }) {
 
   return (
     <SafeAreaView style={styles.safe}>
-      <ScreenHeader scene="Jinbeop" title={i18nT('진법')} sub={i18nT('풍물 · 강강술래 · 역사 속 대형 만들기')} onBack={() => navigation.navigate('Home')} />
-      <WhyBox style={{ marginTop: 8, marginHorizontal: 0 }} text={i18nT('여럿이 한 몸처럼 움직이던 풍물·강강술래의 대형을 직접 짜 보며, 함께 맞추는 힘을 익혀요.')} />
+      <ScreenHeader scene="Jinbeop" title={i18nT('진법')} sub={i18nT('풍물 · 역사 속 대형 만들기')} onBack={() => navigation.navigate('Home')} />
+      <WhyBox style={{ marginTop: 8, marginHorizontal: 0 }} text={i18nT('여럿이 한 몸처럼 움직이던 풍물과 옛 군대의 대형을 직접 짜 보며, 함께 맞추는 힘을 익혀요.')} />
       <View style={styles.header}>
         <View style={styles.badgeRow}>
           {/* 성인반/아동반 — 전래놀이와 동일한 반 구분 */}
@@ -360,6 +364,20 @@ export default function JinbeopScreen({ navigation }) {
                 return (
                   <View style={styles.specialArea}>
                     <GosariCallGame key={mechanicKey} color={ohang.color} onSuccess={completeSuccessSpecial} onFail={failSpecial} />
+                    {completionEffect}
+                  </View>
+                );
+              case 'ohaengPick':
+                return (
+                  <View style={styles.specialArea}>
+                    <OhaengjinGame key={mechanicKey} onSuccess={completeSuccessSpecial} onFail={failSpecial} />
+                    {completionEffect}
+                  </View>
+                );
+              case 'flagSignal':
+                return (
+                  <View style={styles.specialArea}>
+                    <HyeongmyeongGame key={mechanicKey} onSuccess={completeSuccessSpecial} onFail={failSpecial} />
                     {completionEffect}
                   </View>
                 );
