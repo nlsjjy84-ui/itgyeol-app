@@ -17,6 +17,7 @@ import GiwaBridgeGame from '../components/jinbeop/GiwaBridgeGame';
 import GosariCallGame from '../components/jinbeop/GosariCallGame';
 import HagikDaegeumGame from '../components/jinbeop/HagikDaegeumGame';
 import OhaengjinGame from '../components/jinbeop/OhaengjinGame';
+import EuljaSnakeGame from '../components/jinbeop/EuljaSnakeGame';
 import HyeongmyeongGame from '../components/jinbeop/HyeongmyeongGame';
 import { colors } from '../theme';
 import ScreenHeader from '../ui/ScreenHeader';
@@ -54,7 +55,7 @@ const BURST_ICONS_BY_TAG = {
 // [놀이 방식 다양화] 진법마다 조작 방식이 전부 달라졌기 때문에, 미리보기 안내 문구도
 // 진법마다 실제로 뭘 해야 하는지 정확히 알려주도록 mechanic별로 따로 둔다.
 const MECHANIC_HINT = {
-  flowSnake: '구불구불 길을 따라 끝까지 쭉 걸어가 보자 🐍',
+  flowSnake: '상쇠가 되어 마당을 돌며 치배를 하나씩 줄에 이어 보자 🐍',
   sequentialVault: '순서를 지켜 한 명씩 넘어가면 이 모양으로 말려들어요.',
   pieceMove: '한 사람을 짚고, 바꿀 자리를 짚어서 자리를 바꿔 보자 ♟️',
   puzzleFit: '조각을 점선 자리로 옮겨서 퍼즐처럼 맞춰 보자 🧩',
@@ -277,14 +278,8 @@ export default function JinbeopScreen({ navigation }) {
               case 'flowSnake':
                 return (
                   <View style={styles.specialArea}>
-                    <EuljaFlowGame
-                      key={mechanicKey}
-                      color={ohang.color}
-                      peopleCount={formation.positions.length}
-                      streak={streak}
-                      onSuccess={completeSuccessSpecial}
-                      onFail={failSpecial}
-                    />
+                    {/* 2026-12-30 길 따라 그리기 → 「상쇠 따라 줄 잇기」(EuljaFlowGame은 남겨 둠) */}
+                    <EuljaSnakeGame key={mechanicKey} onSuccess={completeSuccessSpecial} onFail={failSpecial} />
                     {completionEffect}
                   </View>
                 );

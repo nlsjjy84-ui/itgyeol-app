@@ -119,6 +119,44 @@ test('형명: 깃발 순서를 따라 들면 신호가 길어지고, 틀리면 �
   await expect(page.getByTestId('hm-result')).toContainText('내 최고 기록!');
 });
 
+test('을자진: 상쇠를 끌면 치배가 줄에 붙고, 마당 끝에 세 번 닿으면 끝나며 별과 내 기록 (2026-12-30)', async ({ page }) => {
+  await openFormation(page, '을자진(乙字陣)');
+  const field = page.getByTestId('es-field');
+  await expect(field).toBeVisible();
+  const len = async () => parseInt((await page.getByTestId('es-len').innerText()).replace(/[^0-9]/g, ''), 10);
+  const state = async () => JSON.parse((await page.getByTestId('es-state').textContent()) || '{}');
+  const box = await field.boundingBox();
+  const inner = box.width - 6;
+  const at = (p) => ({ x: box.x + 3 + p.x * inner, y: box.y + 3 + p.y * inner });
+  // 치배 셋을 이어 붙인다 — 손가락(마우스)을 치배 위에 대고 있으면 상쇠가 그쪽으로 돈다
+  await page.mouse.move(at({ x: 0.5, y: 0.5 }).x, at({ x: 0.5, y: 0.5 }).y);
+  await page.mouse.down();
+  const t0 = Date.now();
+  while ((await len()) < 3 && Date.now() - t0 < 40000) {
+    const st = await state();
+    if (st.p) { const q = at(st.p); await page.mouse.move(q.x, q.y); }
+    await page.waitForTimeout(60);
+  }
+  await page.mouse.up();
+  expect(await len()).toBeGreaterThanOrEqual(3);
+  await expect(page.getByTestId('es-msg')).toContainText('줄에 붙었어요');
+  // 마당 오른쪽 끝으로 세 번 몰아 부딪힌다
+  for (let i = 0; i < 3; i += 1) {
+    if (await page.getByTestId('es-result').count()) break;
+    const st = await state();
+    const edge = at({ x: 0.995, y: Math.min(0.9, Math.max(0.1, st.h.y)) });
+    await page.mouse.move(edge.x, edge.y);
+    await page.mouse.down();
+    await expect.poll(async () => (await page.getByTestId('es-result').count()) || (await page.getByTestId('es-msg').innerText()).includes('마당 끝'), { timeout: 15000 }).toBeTruthy();
+    await page.mouse.up();
+    await page.waitForTimeout(1400);
+  }
+  await expect(page.getByTestId('es-result')).toBeVisible({ timeout: 20000 });
+  await expect(page.getByTestId('es-result')).toContainText(/^[★☆]{3}/); // 별 세 칸(6·12·20명 기준)
+  await expect(page.getByTestId('es-result')).toContainText(/가장 길게 [3-9]명을 이었어요/);
+  await expect(page.getByTestId('es-result')).toContainText('내 최고 기록!');
+});
+
 test('학익진: 넓은 바다에서 숨을 놓으면 에워싸고, 끝나면 별과 내 기록 (2026-12-30)', async ({ page }) => {
   await openHome(page);
   await enterBoard(page, '진법');
