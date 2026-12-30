@@ -42,22 +42,18 @@ const JAMO_PALETTE = [
 ];
 
 // 짧고 쉬운 활자 배열 → 자모 수가 많은 긴 단어 순으로 난이도가 올라가는 도전 순서.
-// [아동반/성인반 실제 차등화] 반(tier)마다 도전 순서 자체가 다르다 — 아동반은 받침·겹모음
-// 없는 2종(소고·비녀)만, 성인반은 받침·겹모음이 섞인 전체 목록을 돈다.
-// (metaltype=4, woodblock=5, 보물=5, 문화재=7, 한글날=9, 풍물놀이=11)
+// [아동반/성인반 실제 차등화] 반(tier)마다 도전 순서 자체가 다르다 — 아동반은 쉬운 놀이만, 성인반은 전체를 돈다.
+// 2026-12-30: 「자모 배열」 6개는 판에서 빼고 「글자 키우기」 하나로 바꿨다(data/printing.js의 retired).
 const ROUND_ORDER_BY_TIER = {
-  아동반: ['stamp', 'jamo-sogo', 'mirror', 'jamo-binyeo', 'shape'], // 2026-12-29 「내 도장」을 맨 앞에
+  아동반: ['stamp', 'jamo-merge', 'mirror', 'shape'], // 2026-12-29 「내 도장」을 맨 앞에
   성인반: [
     'stamp',
+    'jamo-merge',
     'metaltype',
     'mirror',
     'woodblock',
-    'jamo-bomul',
     'shape',
-    'jamo-munhwajae',
     'sentence',
-    'jamo-hangeulnal',
-    'jamo-pungmulnori',
   ],
 };
 
@@ -170,11 +166,10 @@ export default function PrintScreen({ navigation }) {
   const { addResult, skills, recordSkill, ohangKey } = useJourney();
   const ohang = ohangByKey(ohangKey);
 
-  // [아동반/성인반 실제 차등화] 아동반은 받침·겹모음 없는 쉬운 자모 낱말(level:'easy')만,
-  // 성인반은 전체(받침·겹모음 포함)를 고를 수 있다 — 어느 쪽이든 글자를 통째로 다루는 게
-  // 아니라 자음·모음 조각을 맞추는 건 똑같다.
+  // [아동반/성인반 실제 차등화] 아동반은 쉬운 놀이(level:'easy')만, 성인반은 전체를 고를 수 있다.
+  // retired(판에서 뺀 놀이)는 예전 기록 표시용이라 목록에 넣지 않는다.
   const availableTypes = useMemo(
-    () => PRINTING_TYPES.filter((t) => tier === '성인반' || t.level !== 'hard'),
+    () => PRINTING_TYPES.filter((t) => !t.retired && (tier === '성인반' || t.level !== 'hard')),
     [tier]
   );
   const type = availableTypes[typeIdx] || availableTypes[0];
@@ -366,9 +361,12 @@ export default function PrintScreen({ navigation }) {
   }
 
   function completeSuccess(result) {
-    play('stamp');
-    setTimeout(() => play('jing'), 200);
-    setTimeout(() => play('piri'), 600);
+    // 「글자 키우기」는 국악기 없이 효과음만 — 놀이 안에서 이미 shine을 울렸다
+    if (type.mode !== 'jamoMerge') {
+      play('stamp');
+      setTimeout(() => play('jing'), 200);
+      setTimeout(() => play('piri'), 600);
+    }
     if (settledRef.current) return;
     settledRef.current = true;
     clearTimer();
@@ -555,7 +553,7 @@ export default function PrintScreen({ navigation }) {
           >
           {/* [전체 판 공통화] 지도사 노트 — 전래놀이와 같은 위치·형태의 펼침 패널. */}
           <GamePicker
-            items={availableTypes.map((t) => ({ key: t.id, tag: t.tag, name: t.name.replace('훈민정음 자모 배열 - ', '') }))}
+            items={availableTypes.map((t) => ({ key: t.id, tag: t.tag, name: t.name }))}
             active={typeIdx}
             onPick={chooseType}
             collapsed={!picking}
@@ -579,6 +577,7 @@ export default function PrintScreen({ navigation }) {
               setPicking(false);
               timeModeRef.current = mode;
               gateOpenRef.current = true;
+              settledRef.current = false; // 끌어다 놓기 무대를 한 번도 안 그렸어도(크기 0) 풀어야, 다음 놀이의 완성이 기록된다
               if (stageSize.width && stageSize.height) startAttempt(stageSize);
             }}
           >
@@ -588,6 +587,7 @@ export default function PrintScreen({ navigation }) {
                 mode={type.mode}
                 color={ohang.color}
                 resetKey={`${type.id}-${resetSignal}`}
+                onReplay={() => { settledRef.current = false; }}
                 onDone={(r) => {
                   if (settledRef.current) return;
                   completeSuccess({ targets: [0], mistakes: r.mistakes, glyph: r.glyph });

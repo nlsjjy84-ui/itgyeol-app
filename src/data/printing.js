@@ -36,7 +36,7 @@ function vowelType(jung) {
 }
 
 // 음절 하나(초성·중성·종성) 안에서 각 조각이 놓일 자리(그 글자 박스 안 0~1 비율)
-function syllableLayout({ cho, jung, jong }) {
+export function syllableLayout({ cho, jung, jong }) {
   const type = vowelType(jung);
   const parts = [];
   if (type === 'vertical') {
@@ -135,8 +135,21 @@ export const PRINTING_TYPES = [
     positions: [],
     tip: '도장은 거울 글자로 새겨야 찍었을 때 바로 읽혀요. 아이와 함께 이름 첫 글자를 지어 보면 좋아해요.',
   },
+  // 2026-12-30: 「자모 배열」 6개(끌어다 넣기 반복) 대신 — 훈민정음 가획(기본 글자에 획을 더함)을 같은 것 둘을 합쳐 키우기로
+  {
+    id: 'jamo-merge',
+    name: '글자 키우기',
+    tag: '가획 원리',
+    level: 'easy',
+    mode: 'jamoMerge',
+    description: '훈민정음은 기본 글자 ㄱ·ㄴ·ㅁ·ㅅ·ㅇ에 소리가 세질수록 획을 더해 새 글자를 만들었어요. 같은 글자 둘을 붙여 획을 더한 글자로 키우고, 낱말의 빈칸을 채워요.',
+    tokens: [],
+    positions: [],
+    tip: '"ㄴ, ㄷ, ㅌ"을 차례로 소리 내 보면 점점 세지는 것이 느껴져요. 획이 하나 늘 때마다 소리가 어떻게 달라지는지 같이 말해 보세요. ㆆ(여린히읗)은 지금은 쓰지 않는 옛 글자예요.',
+  },
   {
     id: 'jamo-sogo',
+    retired: true, // 2026-12-30 판에서 뺌(「글자 키우기」로 바꿈) — 예전 기록 표시용으로만 남김
     name: '훈민정음 자모 배열 - 소고',
     tag: '훈민정음',
     level: 'easy',
@@ -149,6 +162,7 @@ export const PRINTING_TYPES = [
   },
   {
     id: 'jamo-binyeo',
+    retired: true, // 2026-12-30 판에서 뺌(「글자 키우기」로 바꿈) — 예전 기록 표시용으로만 남김
     name: '훈민정음 자모 배열 - 비녀',
     tag: '훈민정음',
     level: 'easy',
@@ -161,6 +175,7 @@ export const PRINTING_TYPES = [
   },
   {
     id: 'jamo-bomul',
+    retired: true, // 2026-12-30 판에서 뺌(「글자 키우기」로 바꿈) — 예전 기록 표시용으로만 남김
     name: '훈민정음 자모 배열 - 보물',
     tag: '훈민정음',
     level: 'hard',
@@ -173,6 +188,7 @@ export const PRINTING_TYPES = [
   },
   {
     id: 'jamo-pungmulnori',
+    retired: true, // 2026-12-30 판에서 뺌(「글자 키우기」로 바꿈) — 예전 기록 표시용으로만 남김
     name: '훈민정음 자모 배열 - 풍물놀이',
     tag: '훈민정음',
     level: 'hard',
@@ -185,6 +201,7 @@ export const PRINTING_TYPES = [
   },
   {
     id: 'jamo-munhwajae',
+    retired: true, // 2026-12-30 판에서 뺌(「글자 키우기」로 바꿈) — 예전 기록 표시용으로만 남김
     name: '훈민정음 자모 배열 - 문화재',
     tag: '훈민정음',
     level: 'hard',
@@ -197,6 +214,7 @@ export const PRINTING_TYPES = [
   },
   {
     id: 'jamo-hangeulnal',
+    retired: true, // 2026-12-30 판에서 뺌(「글자 키우기」로 바꿈) — 예전 기록 표시용으로만 남김
     name: '훈민정음 자모 배열 - 한글날',
     tag: '훈민정음',
     level: 'hard',

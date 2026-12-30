@@ -58,6 +58,7 @@ const LIGHT_SILK = new Set(['misaek', 'eunhoe', 'songhwa', 'ok', 'bunhong', 'yeo
 // 한글 테트리스 단계 → 창살 가운데 새기는 자모(자음·모음)
 const HANGUL_GLYPH = { st1: 'ㅣ', st2: 'ㅏ', st3: 'ㅁ', st4: 'ㄷ' };
 const PRINT_WORD = {
+  'jamo-merge': '한글',
   'jamo-sogo': '소고',
   'jamo-binyeo': '비녀',
   'jamo-bomul': '보물',

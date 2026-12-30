@@ -186,3 +186,115 @@ test('학익진: 넓은 바다에서 숨을 놓으면 에워싸고, 끝나면 �
   await expect(page.getByTestId('hagik-result')).toBeVisible({ timeout: 40000 });
   await expect(page.getByTestId('hagik-result')).toContainText('내 최고 기록!');
 });
+
+// ── 글자 키우기 (2026-12-30) ──
+const OLD_JAMO = ['소고', '비녀', '보물', '풍물놀이', '문화재', '한글날'];
+const shown = (page, text) => page.getByText(text, { exact: true }).filter({ visible: true });
+
+async function openPrintPicker(page, tier) {
+  await openHome(page);
+  await enterBoard(page, '훈민정음 · 인쇄');
+  if (tier) await press(page, shown(page, tier).first());
+  const more = page.getByText(/다른 놀이 고르기/).filter({ visible: true }).first();
+  if (await more.isVisible().catch(() => false)) await press(page, more);
+}
+async function openMerge(page, { tier, free } = {}) {
+  await openPrintPicker(page, tier);
+  await press(page, shown(page, '글자 키우기').first());
+  await press(page, shown(page, free ? '시간 제한 없이 천천히 해볼래요' : '시작하기').first());
+  await expect(page.getByTestId('jm-box')).toBeVisible();
+}
+const jm = async (page) => JSON.parse(await page.getByTestId('jm-state').textContent());
+/** 손에 든 글자가 나오면 통의 x(0~280) 자리에 톡 눌러 떨어뜨린다 */
+async function dropAt(page, x) {
+  await expect.poll(async () => !!(await jm(page)).held).toBe(true);
+  const box = await page.getByTestId('jm-box').boundingBox();
+  await page.mouse.click(box.x + 2 + (x / 280) * (box.width - 4), box.y + box.height / 2);
+}
+/** 같은 글자가 위에 없는 가장 높은 자리에 쌓아 통을 넘치게 한다 */
+async function fillUp(page) {
+  const result = page.getByTestId('jm-result');
+  const t0 = Date.now();
+  while (Date.now() - t0 < 60000) {
+    if (await result.count()) return;
+    const s = await page.evaluate(() => { const e = document.querySelector('[data-testid="jm-state"]'); return e && JSON.parse(e.textContent); });
+    if (s && s.held) {
+      const cols = [40, 90, 140, 190, 240].map((x) => {
+        const top = s.balls.filter((b) => Math.abs(b[1] - x) < 45).sort((a, b) => a[2] - b[2])[0];
+        return { x, y: top ? top[2] : 350, same: !!top && top[0] === s.held };
+      }).sort((a, b) => a.same - b.same || a.y - b.y);
+      const box = await page.getByTestId('jm-box').boundingBox({ timeout: 1000 }).catch(() => null);
+      if (box) await page.mouse.click(box.x + 2 + (cols[0].x / 280) * (box.width - 4), box.y + box.height / 2);
+    }
+    await page.waitForTimeout(60);
+  }
+}
+
+test('인쇄 판에서 자모 배열 6개가 빠지고 글자 키우기가 보인다 (2026-12-30)', async ({ page }) => {
+  await openPrintPicker(page);
+  for (const tier of ['성인반', '아동반']) {
+    await press(page, shown(page, tier).first());
+    await expect(shown(page, '글자 키우기').first()).toBeVisible();
+    await expect(shown(page, '활자 거울 찍기').first()).toBeVisible(); // 목록이 펼쳐져 있는지
+    for (const n of OLD_JAMO) await expect(page.getByText(new RegExp(`(^|자모 배열 - )${n}$`)).filter({ visible: true }), `${tier} ${n}`).toHaveCount(0);
+  }
+});
+
+test('글자 키우기: 첫 판은 ㄴ 두 개 — 같은 자리에 떨어뜨리면 ㄷ으로 합쳐진다 (2026-12-30)', async ({ page }) => {
+  await openMerge(page, { free: true });
+  await expect(page.getByTestId('jm-msg')).toHaveText('같은 글자끼리 붙여 보세요');
+  const s = await jm(page);
+  expect([s.held, s.next]).toEqual(['ㄴ', 'ㄴ']);
+  // 「시간 제한 없이」면 가만히 두어도 저절로 떨어지지 않는다(제한이 있으면 7초)
+  await page.waitForTimeout(8000);
+  expect((await jm(page)).balls).toEqual([]);
+  await dropAt(page, 80);
+  await expect.poll(async () => { const b = (await jm(page)).balls[0]; return b && b[2]; }).toBeGreaterThan(320); // 바닥에 닿음
+  const [ch, x] = (await jm(page)).balls[0];
+  expect(ch).toBe('ㄴ');
+  expect(Math.abs(x - 80)).toBeLessThanOrEqual(3); // 누른 자리에 떨어졌다
+  await dropAt(page, 80);
+  await expect.poll(async () => (await jm(page)).balls.map((b) => b[0])).toEqual(['ㄷ']);
+  await expect(page.getByTestId('jm-msg')).not.toHaveText('같은 글자끼리 붙여 보세요');
+});
+
+test('글자 키우기: 시간 제한이 있으면 저절로 떨어진다 (2026-12-30)', async ({ page }) => {
+  await openMerge(page);
+  await expect.poll(async () => (await jm(page)).balls.length, { timeout: 12000 }).toBe(1);
+});
+
+test('글자 키우기: 낱말 칸이 채워지고, 넘치면 별과 내 기록 — 완성이 기록되고 다음 놀이도 이어진다 (2026-12-30)', async ({ page }) => {
+  await openMerge(page, { tier: '아동반' });
+  await expect(page.getByTestId('jm-word')).toHaveText('소고');
+  await expect(page.getByTestId('jm-slot-empty')).toHaveCount(2); // ㅅ·ㄱ
+  let seenOne = false; // 두 칸 가운데 한 칸만 찬 때를 보았는지
+  for (let i = 0; i < 40; i += 1) {
+    const s = await jm(page);
+    if (!seenOne && s.need.length === 1 && s.words === 0) {
+      seenOne = true;
+      await expect(page.getByTestId('jm-slot-empty')).toHaveCount(1);
+      await expect(page.getByTestId('jm-slot-full')).toHaveCount(1);
+      expect(s.balls.map((b) => b[0]), '칸을 채운 글자는 통에서 빠진다').not.toContain(s.need[0] === 'ㅅ' ? 'ㄱ' : 'ㅅ');
+    }
+    if (s.words >= 1) break;
+    await dropAt(page, 40 + (i % 5) * 50);
+    await page.waitForTimeout(700); // 바닥에 닿을 때까지
+  }
+  expect(seenOne).toBe(true);
+  expect((await jm(page)).words).toBe(1);
+  await expect(page.getByTestId('jm-word')).toHaveText('비녀'); // 빛난 뒤 다음 낱말로
+  await fillUp(page);
+  const result = page.getByTestId('jm-result');
+  await expect(result).toContainText(/^[★]{1,3}[☆]{0,2}낱말 [1-9]\d*개를 완성했어요내 최고 기록!/);
+  const n = Number((await result.innerText()).match(/낱말 (\d+)개/)[1]);
+  expect(await page.evaluate(() => Number(localStorage.getItem('itgyeol.best.print.jamoMerge')))).toBe(n);
+  // 완성 창 → 다음 놀이(거울 찍기)로 넘어가 끝내도 완성 창이 다시 떠야 한다
+  await press(page, shown(page, '다음 글자 도전!').first());
+  await press(page, shown(page, '시작하기').first());
+  const opts = page.getByText(/^[한글판활찍]$/).filter({ visible: true });
+  for (let i = 0; i < 12 && !(await shown(page, '다음 글자 도전!').count()); i += 1) {
+    await opts.nth(1 + (i % 4)).click({ timeout: 3000 }).catch(() => {});
+    await page.waitForTimeout(200);
+  }
+  await expect(shown(page, '다음 글자 도전!').first()).toBeVisible();
+});

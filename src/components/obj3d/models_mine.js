@@ -51,7 +51,7 @@ function bandRing(rOut, rIn, h, mat, n = 160) {
 
 const HANGUL_GLYPH = { st1: 'ㅣ', st2: 'ㅏ', st3: 'ㅁ', st4: 'ㄷ' };
 const PRINT_WORD = {
-  'jamo-sogo': '소고', 'jamo-binyeo': '비녀', 'jamo-bomul': '보물', 'jamo-pungmulnori': '풍물', 'jamo-munhwajae': '문화',
+  'jamo-merge': '한글', 'jamo-sogo': '소고', 'jamo-binyeo': '비녀', 'jamo-bomul': '보물', 'jamo-pungmulnori': '풍물', 'jamo-munhwajae': '문화',
   'jamo-hangeulnal': '한글', metaltype: '직지', stamp: '도장', woodblock: '경판', mirror: '거울', sentence: '서문', shape: '꼴',
 };
 // 블록 쌓기 모양(한글 테트리스 단계마다) — [x, y] 칸
