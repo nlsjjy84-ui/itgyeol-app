@@ -1,5 +1,5 @@
 // 판 여섯 개와 전래놀이 열두 가지가 모두 열리고 미션까지 보이는지
-import { test, expect, openHome, enterBoard, press, BOARDS, FOLK_GAMES } from './helpers.mjs';
+import { test, expect, openHome, enterBoard, press, dismissSenses, BOARDS, FOLK_GAMES } from './helpers.mjs';
 
 for (const name of BOARDS) {
   test(`판 열기: ${name}`, async ({ page }) => {
@@ -292,7 +292,152 @@ test('글자 키우기: 낱말 칸이 채워지고, 넘치면 별과 내 기록 
   await expect(result).toContainText(/^[★]{1,3}[☆]{0,2}낱말 [1-9]\d*개를 완성했어요내 최고 기록!/);
   const n = Number((await result.innerText()).match(/낱말 (\d+)개/)[1]);
   expect(await page.evaluate(() => Number(localStorage.getItem('itgyeol.best.print.jamoMerge')))).toBe(n);
-  // 완성 창 → 다음 놀이(거울 찍기)로 넘어가 끝내도 완성 창이 다시 떠야 한다
+  // 완성 창 → 다음 놀이(세종의 글자판)로 넘어가 끝내도 완성 창이 다시 떠야 한다
+  await press(page, shown(page, '다음 글자 도전!').first());
+  await press(page, shown(page, '시작하기').first());
+  for (const w of Object.keys(SK_WORDS)) await typeWord(page, w);
+  await expect(shown(page, '다음 글자 도전!').first()).toBeVisible();
+});
+
+// ── 세종의 글자판 (2026-12-30) ──
+// 누를 단추를 규칙대로 손으로 적었다. '획'은 「획 더하기」
+const SK_WORDS = {
+  소고: 'ㅅ·ㅡㄱ·ㅡ',
+  비녀: 'ㅁ획ㅣㄴ··ㅣ',
+  보물: 'ㅁ획·ㅡㅁㅡ·ㄹ',
+  한글날: 'ㅇ획획ㅣ·ㄴㄱㅡㄹㄴㅣ·ㄹ',
+  문화재: 'ㅁㅡ·ㄴㅇ획획·ㅡㅣ·ㅅ획ㅣ·ㅣ',
+  풍물놀이: 'ㅁ획획ㅡ·ㅇㅁㅡ·ㄹㄴ·ㅡㄹㅇㅣ',
+};
+const skKey = (page, k) => page.getByTestId(`sk-key-${k}`);
+const skText = (page) => page.getByTestId('sk-text');
+async function tapKeys(page, keys) {
+  for (const k of keys) await skKey(page, k).click();
+}
+async function typeWord(page, word) {
+  await expect(page.getByTestId('sk-word')).toHaveText(word);
+  await tapKeys(page, SK_WORDS[word]);
+}
+async function openKeys(page, { tier, free } = {}) {
+  await openPrintPicker(page, tier);
+  await press(page, shown(page, '세종의 글자판').first());
+  await press(page, shown(page, free ? '시간 제한 없이 천천히 해볼래요' : '시작하기').first());
+  await dismissSenses(page);
+  await expect(page.getByTestId('sk-word')).toHaveText('소고');
+}
+/** 지금 반짝이는 단추들 */
+const glowing = (page) => page.locator('[data-testid^="sk-key-"]:has([data-testid="sk-glow"])').evaluateAll((els) => els.map((e) => e.dataset.testid.replace('sk-key-', '')));
+
+test('인쇄 판: 세종의 글자판이 글자 키우기와 나란히 보인다 (2026-12-30)', async ({ page }) => {
+  await openPrintPicker(page);
+  for (const tier of ['성인반', '아동반']) {
+    await press(page, shown(page, tier).first());
+    await expect(shown(page, '글자 키우기').first()).toBeVisible();
+    await expect(shown(page, '세종의 글자판').first()).toBeVisible();
+  }
+});
+
+test('세종의 글자판: 첫 낱말은 반짝이는 단추를 따라 「소고」를 치면 다음 낱말로, 그 뒤로는 멈추거나 틀릴 때만 반짝인다 (2026-12-30)', async ({ page }) => {
+  await openKeys(page, { tier: '아동반' });
+  await expect(page.locator('[data-testid^="sk-key-"]')).toHaveCount(11);
+  const seen = [];
+  for (const k of SK_WORDS.소고) {
+    await expect.poll(() => glowing(page)).toEqual([k]);
+    await skKey(page, k).click();
+    seen.push(await skText(page).getAttribute('aria-label'));
+  }
+  expect(seen).toEqual(['ㅅ', 'ㅅ·', '소', '속', '소ㄱ·', '소고']);
+  await expect(page.getByTestId('sk-word')).toHaveText('비녀');
+  await expect(skText(page)).toHaveAttribute('aria-label', '');
+  expect(await glowing(page)).toEqual([]);
+  await expect.poll(() => glowing(page), { timeout: 5000 }).toEqual(['ㅁ']); // 3초 멈춤
+  await skKey(page, 'ㅁ').click();
+  expect(await glowing(page)).toEqual([]);
+  await skKey(page, 'ㅣ').click(); // 틀림 — 바로 「지우기」가 반짝인다
+  await expect.poll(() => glowing(page), { timeout: 1500 }).toEqual(['지우기']);
+  await expect(page.getByTestId('sk-msg')).toContainText('지우기');
+  await skKey(page, '지우기').click();
+  await expect(skText(page)).toHaveAttribute('aria-label', 'ㅁ');
+  await tapKeys(page, '획ㅣㄴ··ㅣ');
+  await expect(page.getByTestId('sk-word')).toHaveText('보물');
+});
+
+test('세종의 글자판: ㅇ에 획을 두 번 더하면 ㆆ(옛 글자)을 거쳐 ㅎ이 된다 (2026-12-30)', async ({ page }) => {
+  await openKeys(page, { free: true });
+  await skKey(page, 'ㅇ').click();
+  await expect(page.getByTestId('sk-old')).toHaveCount(0);
+  await skKey(page, '획').click();
+  await expect(skText(page)).toHaveAttribute('aria-label', 'ㆆ');
+  await expect(page.getByTestId('sk-old')).toHaveText('옛 글자');
+  await skKey(page, '획').click();
+  await expect(skText(page)).toHaveAttribute('aria-label', 'ㅎ');
+  await expect(skText(page)).toHaveText('ㅎ'); // 읽어 주는 이름만이 아니라 화면 글자도
+  await expect(page.getByTestId('sk-change')).toHaveText('ㆆ+획=ㅎ');
+  await expect(page.getByTestId('sk-old')).toHaveCount(0);
+  await skKey(page, '획').click(); // 더할 획이 없다
+  await expect(skText(page)).toHaveAttribute('aria-label', 'ㅎ');
+});
+
+test('세종의 글자판: 작은 휴대폰(360×640)에서도 큰 글자와 글자판이 함께 보인다 (2026-12-30)', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  await openKeys(page, { free: true });
+  await tapKeys(page, 'ㅅ·ㅡㄱ·'); // 맨 아랫줄까지 누른다
+  await expect(skText(page)).toHaveAttribute('aria-label', '소ㄱ·');
+  for (const el of [skText(page), skKey(page, 'ㄱ'), skKey(page, '·')]) await expect(el).toBeInViewport({ ratio: 1 });
+});
+
+test('세종의 글자판: 여섯 낱말을 다 치면 별과 내 기록, 그 뒤 「내 이름 쳐 보기」 (2026-12-30)', async ({ page }) => {
+  await openKeys(page);
+  for (const w of Object.keys(SK_WORDS)) await typeWord(page, w);
+  await expect(page.getByTestId('sk-result')).toContainText('★★★낱말 6개를 완성했어요내 최고 기록!');
+  expect(await page.evaluate(() => localStorage.getItem('itgyeol.best.print.sejongKeys'))).toBe('6');
+  await expect(shown(page, '다음 글자 도전!').first()).toBeVisible();
+  await press(page, shown(page, '닫기').first());
+  await page.getByTestId('sk-name').click();
+  await expect(page.getByTestId('sk-free')).toBeVisible();
+  await tapKeys(page, 'ㅅ획ㅣ·ㅇㅅ획ㅡ·ㅇ··ㅣㅇ');
+  await expect(skText(page)).toHaveAttribute('aria-label', '장주영');
+  expect(await glowing(page)).toEqual([]);
+});
+
+test('세종의 글자판: 90초가 지나면 끝나고, 한 낱말로는 통과가 아니다 (2026-12-30)', async ({ page }) => {
+  test.slow(); // 가짜 시계로 90초를 한 칸씩 돌린다
+  await page.clock.install();
+  await openKeys(page);
+  await typeWord(page, '소고');
+  await expect(page.getByTestId('sk-word')).toHaveText('비녀');
+  await page.clock.runFor(70000);
+  await expect(page.getByTestId('sk-word')).toBeVisible(); // 아직 끝나지 않았다
+  await page.clock.runFor(22000);
+  await expect(page.getByTestId('sk-result')).toContainText('☆☆☆낱말 1개를 완성했어요');
+  await page.clock.runFor(3000);
+  await expect(shown(page, '다음 글자 도전!')).toHaveCount(0);
+  await page.getByTestId('sk-replay').click();
+  await expect(page.getByTestId('sk-word')).toHaveText('소고');
+});
+
+test('세종의 글자판: 두 낱말을 치면 시간이 다 됐을 때 통과한다 (2026-12-30)', async ({ page }) => {
+  test.slow();
+  await page.clock.install();
+  await openKeys(page);
+  await typeWord(page, '소고');
+  await typeWord(page, '비녀');
+  await expect(page.getByTestId('sk-word')).toHaveText('보물');
+  await page.clock.runFor(92000);
+  await expect(page.getByTestId('sk-result')).toContainText('★☆☆낱말 2개를 완성했어요내 최고 기록!');
+  await page.clock.runFor(2500);
+  await expect(shown(page, '다음 글자 도전!').first()).toBeVisible();
+});
+
+test('세종의 글자판: 시간 제한 없이 하면 지우기가 적을수록 별이 많다 (2026-12-30)', async ({ page }) => {
+  await openKeys(page, { tier: '아동반', free: true });
+  await expect(page.getByTestId('sk-side')).toHaveText('지우기 0번');
+  await tapKeys(page, ['ㄱ', '지우기', 'ㄴ', '지우기', 'ㅇ', '지우기']);
+  await expect(page.getByTestId('sk-side')).toHaveText('지우기 3번');
+  for (const w of Object.keys(SK_WORDS)) await typeWord(page, w);
+  await expect(page.getByTestId('sk-result')).toContainText('★★☆낱말 6개를 완성했어요지우기 3번');
+  await expect(shown(page, '다음 글자 도전!').first()).toBeVisible();
+  // 다음 놀이(거울 찍기)로 넘어가 끝내도 완성 창이 다시 떠야 한다
   await press(page, shown(page, '다음 글자 도전!').first());
   await press(page, shown(page, '시작하기').first());
   const opts = page.getByText(/^[한글판활찍]$/).filter({ visible: true });

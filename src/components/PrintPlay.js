@@ -7,11 +7,13 @@ import { play } from '../utils/sound';
 import { t as i18nT } from '../i18n';
 import StampPlay from './StampPlay';
 import JamoMergeGame from './print/JamoMergeGame';
+import SejongKeysGame from './print/SejongKeysGame';
 
 // 인쇄 판의 "자모 맞추기"가 아닌 놀이들 — 글자를 끌어다 놓는 것 말고도 인쇄·훈민정음을 만나는 길이 여럿 있다.
 //  · mirror   : 활자는 거울에 비친 글자로 새긴다 → 찍으면 어떻게 나올까?
 //  · sentence : 훈민정음 서문을 낱말 활자로 한 줄씩 짜 올리기(조판)
 //  · jamoMerge: 같은 글자 둘을 붙여 획을 더한 글자로 키우기(가획)
+//  · sejongKeys: 기본 글자와 「획 더하기」·「· ㅡ ㅣ」만으로 낱말 치기(천지인 글자판)
 //  · shape    : 자음이 발음기관의 모양을 본떴다는 상형 원리 짝 맞추기
 
 function shuffle(arr) {
@@ -224,6 +226,7 @@ export default function PrintPlay({ mode, color, onDone, onReplay, resetKey }) {
     <Frame style={styles.frame}>
       {mode === 'stamp' ? <StampPlay key={resetKey} {...props} /> : null}
       {mode === 'jamoMerge' ? <JamoMergeGame key={resetKey} onDone={onDone} onReplay={onReplay} /> : null}
+      {mode === 'sejongKeys' ? <SejongKeysGame key={resetKey} onDone={onDone} onReplay={onReplay} /> : null}
       {mode === 'mirror' ? <MirrorPlay key={resetKey} {...props} /> : null}
       {mode === 'sentence' ? <SentencePlay key={resetKey} {...props} /> : null}
       {mode === 'shape' ? <ShapePlay key={resetKey} {...props} /> : null}

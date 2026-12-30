@@ -45,10 +45,11 @@ const JAMO_PALETTE = [
 // [아동반/성인반 실제 차등화] 반(tier)마다 도전 순서 자체가 다르다 — 아동반은 쉬운 놀이만, 성인반은 전체를 돈다.
 // 2026-12-30: 「자모 배열」 6개는 판에서 빼고 「글자 키우기」 하나로 바꿨다(data/printing.js의 retired).
 const ROUND_ORDER_BY_TIER = {
-  아동반: ['stamp', 'jamo-merge', 'mirror', 'shape'], // 2026-12-29 「내 도장」을 맨 앞에
+  아동반: ['stamp', 'jamo-merge', 'sejong-keys', 'mirror', 'shape'], // 2026-12-29 「내 도장」을 맨 앞에
   성인반: [
     'stamp',
     'jamo-merge',
+    'sejong-keys',
     'metaltype',
     'mirror',
     'woodblock',
@@ -361,8 +362,8 @@ export default function PrintScreen({ navigation }) {
   }
 
   function completeSuccess(result) {
-    // 「글자 키우기」는 국악기 없이 효과음만 — 놀이 안에서 이미 shine을 울렸다
-    if (type.mode !== 'jamoMerge') {
+    // 「글자 키우기」·「세종의 글자판」은 국악기 없이 효과음만 — 놀이 안에서 이미 shine을 울렸다
+    if (type.mode !== 'jamoMerge' && type.mode !== 'sejongKeys') {
       play('stamp');
       setTimeout(() => play('jing'), 200);
       setTimeout(() => play('piri'), 600);

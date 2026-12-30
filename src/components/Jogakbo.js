@@ -59,6 +59,7 @@ const LIGHT_SILK = new Set(['misaek', 'eunhoe', 'songhwa', 'ok', 'bunhong', 'yeo
 const HANGUL_GLYPH = { st1: 'ㅣ', st2: 'ㅏ', st3: 'ㅁ', st4: 'ㄷ' };
 const PRINT_WORD = {
   'jamo-merge': '한글',
+  'sejong-keys': '세종',
   'jamo-sogo': '소고',
   'jamo-binyeo': '비녀',
   'jamo-bomul': '보물',
