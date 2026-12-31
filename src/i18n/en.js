@@ -3,6 +3,7 @@
 // Game screens and mission details come in phase 2.
 
 const ui = {
+  "다 보고 나면 위 여섯 개의 판에서 마음대로 골라 놀아요.": "After that, pick any of the six boards above and play as you like.",
   "창준이 부르면 활자 찾기": "Find the Type the Caller Names",
   "조선 시대에 책을 찍던 교서관에서는 창준이 원고를 소리 내어 부르면 수장이 활자를 꺼내고, 균자장이 판에 늘어놓아 움직이지 않게 고정했어요. 거울 글자로 된 활자 상자에서 부르는 글자를 찾아 꽂아요.": "At the Joseon government printing office (Gyoseogwan), the changjun read the manuscript aloud, the sujang took out the type, and the gyunjajang set it in the frame and fixed it so it would not move. Find the called letter in a box of mirror-image type and set it.",
   "활자는 찍었을 때 바로 읽히도록 좌우가 뒤집혀 있어요. \"ㅏ가 ㅓ처럼 보이네?\" 하고 거울에 비친 모습을 떠올리게 해 보세요. 조선에서는 책에 틀린 글자가 나오면 창준·수장·균자장이 태 30대를 맞고, 한 글자 늘 때마다 벌이 한 등씩 무거워졌어요.": "Type is reversed left to right so that it reads correctly once printed. Ask, \"Doesn't ㅏ look like ㅓ?\" and have learners picture it in a mirror. In Joseon, if a wrong letter appeared in a book, the changjun, sujang and gyunjajang received 30 strokes of the light rod, and the penalty rose one grade for each further letter.",

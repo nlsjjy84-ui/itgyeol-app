@@ -22,14 +22,15 @@ export function QuickTourStart({ onStart }) {
   );
 }
 
-export function QuickTourCard({ navigation, onClose }) {
+// boardsAbove: 넓은 화면의 홈에서는 놀이 판이 이 칸보다 위에 있다
+export function QuickTourCard({ navigation, onClose, style, boardsAbove }) {
   const steps = [
     { n: '1', title: t('놀이 한 판'), sub: t('전래놀이 하나를 짧게 해 봐요'), go: () => navigation.navigate('Play') },
     { n: '2', title: t('첫 유물 보따리'), sub: t('처음 주는 보따리를 열어 진짜 박물관 유물을 받아요'), go: () => navigation.navigate('Pack') },
     { n: '3', title: t('나의 박물관'), sub: t('받은 유물을 전시하고, 그 쓰임과 뜻으로 오늘의 물건을 만들어요'), go: () => navigation.navigate('Museum') },
   ];
   return (
-    <View style={st.card}>
+    <View style={[st.card, style]}>
       <View style={st.head}>
         <Text style={st.title}>{t('3분 둘러보기')}</Text>
         <Pressable onPress={onClose} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('닫기')}>
@@ -51,7 +52,7 @@ export function QuickTourCard({ navigation, onClose }) {
           <Text style={st.arrow}>›</Text>
         </Pressable>
       ))}
-      <Text style={st.note}>{t('다 보고 나면 아래 여섯 개의 판에서 마음대로 골라 놀아요.')}</Text>
+      <Text style={st.note}>{boardsAbove ? t('다 보고 나면 위 여섯 개의 판에서 마음대로 골라 놀아요.') : t('다 보고 나면 아래 여섯 개의 판에서 마음대로 골라 놀아요.')}</Text>
     </View>
   );
 }

@@ -1,15 +1,17 @@
 import React, { useState } from 'react';
-import { View, StyleSheet, Pressable } from 'react-native';
+import { View, StyleSheet, Pressable, useWindowDimensions } from 'react-native';
 import Text from './Text';
 import { colors, fonts } from '../theme';
 import { play } from '../utils/sound';
 import { t as i18nT } from '../i18n';
+import { isWide, BODY_MAX } from '../utils/wide';
 
 // 판 안의 놀이 고르기 — 예전에는 옆으로 밀어야 보이는 한 줄이라 12개 중 4개만 보였다.
 // 이제 바둑판처럼 한눈에 다 보이고, 놀이를 시작하면 한 줄로 접혀 놀이 마당이 위로 올라온다.
 // items: [{ key, tag, name }]
 export default function GamePicker({ items, active, onPick, collapsed, onExpand, cols = 3, accent }) {
   const [w, setW] = useState(0);
+  const wide = isWide(useWindowDimensions().width) && st.wide; // 넓은 화면에서 띠가 끝까지 늘어나지 않게
   const gap = 8;
   const tileW = w ? Math.floor((w - gap * (cols - 1)) / cols) : undefined;
   const on = accent || colors.accent;
@@ -17,7 +19,7 @@ export default function GamePicker({ items, active, onPick, collapsed, onExpand,
 
   if (collapsed) {
     return (
-      <View style={st.bar}>
+      <View style={[st.bar, wide]} testID="game-bar">
         <View style={[st.seal, { backgroundColor: on }]}>
           <Text style={st.sealText} numberOfLines={1}>{i18nT('지금')}</Text>
         </View>
@@ -37,7 +39,7 @@ export default function GamePicker({ items, active, onPick, collapsed, onExpand,
   }
 
   return (
-    <View style={st.grid} onLayout={(e) => setW(e.nativeEvent.layout.width)}>
+    <View style={[st.grid, wide]} testID="game-grid" onLayout={(e) => setW(e.nativeEvent.layout.width)}>
       {items.map((g, i) => {
         const sel = i === active;
         return (
@@ -68,6 +70,7 @@ export default function GamePicker({ items, active, onPick, collapsed, onExpand,
 }
 
 const st = StyleSheet.create({
+  wide: { width: '100%', maxWidth: BODY_MAX, alignSelf: 'center' },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 12, alignSelf: 'stretch' },
   tile: {
     minHeight: 58,

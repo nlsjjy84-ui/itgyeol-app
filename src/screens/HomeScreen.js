@@ -14,6 +14,7 @@ import Frame from '../ui/Frame';
 import SealIcon from '../ui/SealIcon';
 import { CloudBand, DancheongBand, Taegeuk } from '../ui/Motifs';
 import { play } from '../utils/sound';
+import { BODY_MAX, isWide, homeCols } from '../utils/wide';
 import { PART_OF_CARD } from '../data/book';
 import { t } from '../i18n';
 import LangToggle from '../ui/LangToggle';
@@ -105,6 +106,8 @@ export default function HomeScreen({ navigation, route }) {
   const { width: winW } = useWindowDimensions();
   // 넓은 화면(키오스크·태블릿)에서는 맨 위에 "내 폰으로" QR을 띄워 줄을 줄인다.
   const kiosk = winW >= 700;
+  const wide = isWide(winW);
+  const cols = homeCols(winW);
   // [1,2,3에 적용한 걸 결과물에도] 와 같은 논리 — 홈 화면의 두 캐릭터도 지금까지
   // 실제로 쌓인 숙련도(skills)를 시그모이드로 눌러 존재감(링 밝기)으로 드러낸다.
   const { pungValue, gyeolValue } = useMemo(() => {
@@ -120,81 +123,50 @@ export default function HomeScreen({ navigation, route }) {
     return { pungValue: avg([...jinbeopVals, ...playVals]), gyeolValue: avg(printVals) };
   }, [skills]);
 
-  return (
-    <SafeAreaView style={styles.safe}>
-      {/* [스크롤 없어서 아래 카드가 잘리던 문제 수정] 전에는 ScrollView 없이 내용을
-          그대로 쌓아서, 창 높이보다 콘텐츠가 길면(특히 오늘의 기운 팝오버까지 열면)
-          "전래놀이" 카드 같은 아래쪽 내용이 화면 밖으로 잘린 채 스크롤할 방법이
-          없었다. 전체를 ScrollView로 감싼다. */}
-      <ScrollView
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
-      >
-      <View style={styles.topRow}>
-        <View style={{ flex: 1 }}>
-          <View style={styles.logoRow}>
-            <Taegeuk size={34} />
-            <Text brush style={styles.logo}>잇결</Text>
+  // 2026-12-31: 폰은 인사 → QR → 둘러보기 → 판, 넓은 화면(900px~)은 짧은 인사 → 판 격자 → 둘러보기·QR. 칸은 같고 차례만 다르다.
+  const carryCard = carried ? (
+    <Pressable onPress={() => { play('stamp'); navigation.navigate('Museum'); }}>
+      <Frame accent={colors.green} style={{ marginTop: 14 }}>
+        <Text style={styles.carryTitle}>{t('박물관에서 모은 기록을 가져왔어요')}</Text>
+        <Text style={styles.carryText}>{t('집에서도 판을 더 놀면 전시실이 계속 자라요. 눌러서 나의 박물관을 보세요 ›')}</Text>
+      </Frame>
+    </Pressable>
+  ) : null;
+  const tourCard = route && route.params && route.params.tour ? (
+    <QuickTourCard navigation={navigation} onClose={() => navigation.setParams({ tour: false })} style={wide && styles.fill} boardsAbove={wide} />
+  ) : null;
+  const kioskCard = kiosk ? (
+    <Pressable style={wide && styles.half} onPress={() => navigation.navigate('Kiosk')}>
+      <Frame style={[{ marginTop: 14 }, wide && styles.fillMid]}>
+        <View style={styles.kioskRow}>
+          <View style={styles.kioskQr}>
+            <QRCode value={SITE_URL} size={wide && tourCard ? 160 : 96} color="#1b2227" backgroundColor="#ffffff" />
           </View>
-          <Text style={styles.title}>{t('대한민국의 보물')}</Text>
+          <View style={{ flex: 1, minWidth: 0 }}>
+            <Text style={styles.carryTitle}>{t('줄 서지 말고 내 폰으로')}</Text>
+            <Text style={styles.carryText}>{t('QR을 찍으면 구경하면서 할 수 있어요. 결과물은 굿즈숍에서 찾거나 택배로 받아요.')}</Text>
+          </View>
         </View>
-        {/* [오늘의 기운 선택 기능] 홈에서도 바로 보고 바꿀 수 있게 — 바꾸면 세 판 전체에 반영된다. */}
-        <View style={{ alignItems: 'flex-end', gap: 8 }}>
-          <LangToggle />
-          <OhangPicker />
-          <ThemeToggle />
-        </View>
-      </View>
-      {/* 2026-12-29: 풍이가 먼저 말을 건다(아이·외국인도 무엇을 하는 앱인지 바로 알게) */}
-      <View style={styles.hello}>
-        <Image source={require('../../assets/characters/pung_cut.png')} style={styles.helloImg} resizeMode="contain" />
-        <View style={styles.bubble}>
-          <Text style={styles.bubbleText}>
-            {t('안녕! 나는 풍이야. 한 판 놀면 진짜 박물관 유물을 줄게')} 🎁
-          </Text>
-          <Text style={styles.bubbleSub}>{t('손끝으로 만나는 여섯 가지 전통 — 보고 끝나지 않고, 직접 만들어봅니다.')}</Text>
-        </View>
-      </View>
-      {carried ? (
-        <Pressable onPress={() => { play('stamp'); navigation.navigate('Museum'); }}>
-          <Frame accent={colors.green} style={{ marginTop: 14 }}>
-            <Text style={styles.carryTitle}>{t('박물관에서 모은 기록을 가져왔어요')}</Text>
-            <Text style={styles.carryText}>{t('집에서도 판을 더 놀면 전시실이 계속 자라요. 눌러서 나의 박물관을 보세요 ›')}</Text>
-          </Frame>
-        </Pressable>
-      ) : null}
-      {kiosk ? (
-        <Pressable onPress={() => navigation.navigate('Kiosk')}>
-          <Frame style={{ marginTop: 14 }}>
-            <View style={styles.kioskRow}>
-              <View style={styles.kioskQr}>
-                <QRCode value={SITE_URL} size={96} color="#1b2227" backgroundColor="#ffffff" />
-              </View>
-              <View style={{ flex: 1, minWidth: 0 }}>
-                <Text style={styles.carryTitle}>{t('줄 서지 말고 내 폰으로')}</Text>
-                <Text style={styles.carryText}>{t('QR을 찍으면 구경하면서 할 수 있어요. 결과물은 굿즈숍에서 찾거나 택배로 받아요.')}</Text>
-              </View>
-            </View>
-          </Frame>
-        </Pressable>
-      ) : null}
-      {route && route.params && route.params.tour ? (
-        <QuickTourCard navigation={navigation} onClose={() => navigation.setParams({ tour: false })} />
-      ) : null}
-
-      {/* 2026-11-22 새 설계: 놀이가 메인 — 판 카드를 맨 위로. 합체·이야기 장면·풍이결이·재료 고르기 칸은 홈에서 뺌. */}
+      </Frame>
+    </Pressable>
+  ) : null;
+  // 2026-11-22 새 설계: 놀이가 메인 — 판 카드를 맨 위로. 합체·이야기 장면·풍이결이·재료 고르기 칸은 홈에서 뺌.
+  const boards = (
+    <>
       <Text style={styles.sectionLabel}>{t('오늘 놀 판 — 판을 깨면 진짜 유물을 얻어요')}</Text>
-      <View style={styles.list}>
+      <View style={[styles.list, wide && styles.grid]} testID="home-boards">
         {CARDS.filter((c) => c.ready).map((c) => (
           <Pressable
             key={c.id}
+            testID={'home-board-' + c.id}
+            style={wide && { flexGrow: 1, flexShrink: 1, flexBasis: cols === 3 ? '30%' : '45%' }}
             onPress={() => {
               play('drum');
               // 2026-12-29: 판을 누르면 바로 놀이로 — 판 입구 이야기는 판 화면 위쪽 그림·대사로 대신한다(첫 판까지 거치는 화면 줄이기)
               navigation.navigate(c.route);
             }}
           >
-            <Frame accent={c.accent} style={styles.cardFrame}>
+            <Frame accent={c.accent} style={wide ? styles.fill : styles.cardFrame}>
               <View style={styles.cardRow}>
                 <SealIcon kind={(SEAL[c.id] || [])[0]} letter={(SEAL[c.id] || [null, '전'])[1]} size={64} bg={c.accent} />
                 <View style={{ flex: 1 }}>
@@ -223,7 +195,65 @@ export default function HomeScreen({ navigation, route }) {
           </Pressable>
         ))}
       </View>
+    </>
+  );
 
+  return (
+    <SafeAreaView style={styles.safe}>
+      {/* [스크롤 없어서 아래 카드가 잘리던 문제 수정] 전에는 ScrollView 없이 내용을
+          그대로 쌓아서, 창 높이보다 콘텐츠가 길면(특히 오늘의 기운 팝오버까지 열면)
+          "전래놀이" 카드 같은 아래쪽 내용이 화면 밖으로 잘린 채 스크롤할 방법이
+          없었다. 전체를 ScrollView로 감싼다. */}
+      <ScrollView
+        contentContainerStyle={[styles.scrollContent, wide && styles.scrollWide]}
+        showsVerticalScrollIndicator={false}
+      >
+      <View style={styles.topRow}>
+        <View style={{ flex: 1 }}>
+          <View style={styles.logoRow}>
+            <Taegeuk size={34} />
+            <Text brush style={styles.logo}>잇결</Text>
+          </View>
+          <Text style={styles.title}>{t('대한민국의 보물')}</Text>
+        </View>
+        {/* [오늘의 기운 선택 기능] 홈에서도 바로 보고 바꿀 수 있게 — 바꾸면 세 판 전체에 반영된다. */}
+        <View style={{ alignItems: 'flex-end', gap: 8 }}>
+          <LangToggle />
+          <OhangPicker />
+          <ThemeToggle />
+        </View>
+      </View>
+      {wide ? (
+        <>
+          <View style={styles.helloWide}>
+            <Image source={require('../../assets/characters/pung_cut.png')} style={styles.helloWideImg} resizeMode="contain" />
+            <Text style={styles.bubbleText} testID="home-hello">{t('안녕! 나는 풍이야. 한 판 놀면 진짜 박물관 유물을 줄게')} 🎁</Text>
+          </View>
+          {boards}
+          {carryCard}
+          <View style={styles.pair} testID="home-pair">
+            {tourCard ? <View style={styles.half}>{tourCard}</View> : null}
+            {kioskCard}
+          </View>
+        </>
+      ) : (
+        <>
+          {/* 2026-12-29: 풍이가 먼저 말을 건다(아이·외국인도 무엇을 하는 앱인지 바로 알게) */}
+          <View style={styles.hello}>
+            <Image source={require('../../assets/characters/pung_cut.png')} style={styles.helloImg} resizeMode="contain" />
+            <View style={styles.bubble}>
+              <Text style={styles.bubbleText}>
+                {t('안녕! 나는 풍이야. 한 판 놀면 진짜 박물관 유물을 줄게')} 🎁
+              </Text>
+              <Text style={styles.bubbleSub}>{t('손끝으로 만나는 여섯 가지 전통 — 보고 끝나지 않고, 직접 만들어봅니다.')}</Text>
+            </View>
+          </View>
+          {carryCard}
+          {kioskCard}
+          {tourCard}
+          {boards}
+        </>
+      )}
 
       <RelicHome navigation={navigation} />
 
@@ -321,6 +351,15 @@ const styles = StyleSheet.create({
   hanjaText: { color: colors.baek, fontSize: 38, lineHeight: 46 },
   safe: { flex: 1, backgroundColor: 'transparent' },
   scrollContent: { paddingHorizontal: 22, paddingTop: 28, paddingBottom: 32 },
+  // 넓은 화면(900px~) 전용 — 본문은 좌우 여백 22를 뺀 너비가 1120을 넘지 않게
+  scrollWide: { width: '100%', maxWidth: BODY_MAX + 22 * 2, alignSelf: 'center' },
+  helloWide: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 4 },
+  helloWideImg: { width: 40, height: 47 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap' },
+  fill: { flex: 1 },
+  fillMid: { flex: 1, justifyContent: 'center' },
+  pair: { flexDirection: 'row', alignItems: 'stretch', gap: 14, marginTop: 4 },
+  half: { flex: 1, minWidth: 0 },
   topRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' },
   brand: { fontSize: 13, color: colors.accentDeep, fontWeight: '700', letterSpacing: 1 },
   title: { fontSize: 26, fontWeight: '700', color: colors.ink, marginTop: 4, wordBreak: 'keep-all' },
