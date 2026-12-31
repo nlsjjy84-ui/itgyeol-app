@@ -3,6 +3,7 @@
 // Game screens and mission details come in phase 2.
 
 const ui = {
+  "상쇠": "Lead gong player",
   "다 보고 나면 위 여섯 개의 판에서 마음대로 골라 놀아요.": "After that, pick any of the six boards above and play as you like.",
   "창준이 부르면 활자 찾기": "Find the Type the Caller Names",
   "조선 시대에 책을 찍던 교서관에서는 창준이 원고를 소리 내어 부르면 수장이 활자를 꺼내고, 균자장이 판에 늘어놓아 움직이지 않게 고정했어요. 거울 글자로 된 활자 상자에서 부르는 글자를 찾아 꽂아요.": "At the Joseon government printing office (Gyoseogwan), the changjun read the manuscript aloud, the sujang took out the type, and the gyunjajang set it in the frame and fixed it so it would not move. Find the called letter in a box of mirror-image type and set it.",

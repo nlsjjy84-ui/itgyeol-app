@@ -604,3 +604,94 @@ test.describe('손가락', () => {
     await expect(page.getByTestId('ir-result')).toContainText('빈 칸 0 · 흐림 0 · 번짐 40'); // 손가락이 끝까지 쓸었다
   });
 });
+
+// ── 을자진·형명 그림 (2026-12-31) ──
+test.describe('390px 폰', () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test('을자진 그림: 상쇠와 악기 그림이 이름을 달고, 왼쪽으로 갈 때만 뒤집히며, 상쇠가 맨 위에 그려진다 (2026-12-31)', async ({ page }) => {
+    await openFormation(page, '을자진(乙字陣)');
+    const field = page.getByTestId('es-field');
+    await expect(field).toBeVisible();
+    const state = async () => JSON.parse((await page.getByTestId('es-state').textContent()) || '{}');
+    const len = async () => parseInt((await page.getByTestId('es-len').innerText()).replace(/[^0-9]/g, ''), 10);
+    const box = await field.boundingBox();
+    const at = (x, y) => [box.x + 3 + x * (box.width - 6), box.y + 3 + y * (box.height - 6)];
+    // 그림의 이름을 그려지는 차례대로 — 첫 그림은 주울 치배
+    const drawn = () => field.locator('[role="img"][aria-label]').evaluateAll((els) => els.map((e) => ({ name: e.getAttribute('aria-label'), x: new DOMMatrix(getComputedStyle(e).transform).a, r: e.getBoundingClientRect().toJSON() })));
+    await expect.poll(async () => (await drawn()).map((d) => d.name)).toEqual(['징', '상쇠']);
+    await expect(field.getByText(/^(쇠|징)$/)).toHaveCount(0); // 글자는 화면에서 뺐다
+    // 그림은 44px이고 발이 판정 중심 가까이에 온다 — 한 화면에서 함께 읽어 움직임의 차이를 없앤다
+    const feet = await field.evaluate((f) => {
+      const st = JSON.parse(f.querySelector('[data-testid="es-state"]').textContent);
+      const r = f.querySelector('[aria-label="상쇠"]').getBoundingClientRect();
+      const b = f.getBoundingClientRect();
+      return { w: r.width, h: r.height, dx: r.x + r.width / 2 - (b.x + 3 + st.h.x * b.width), dy: r.bottom - (b.y + 3 + st.h.y * b.height) };
+    });
+    expect([feet.w, feet.h]).toEqual([44, 44]);
+    expect(Math.abs(feet.dx)).toBeLessThan(2);
+    expect(Math.abs(feet.dy)).toBeLessThan(8);
+    // 오른쪽·왼쪽
+    await page.mouse.move(...at(0.5, 0.5));
+    await page.mouse.down();
+    const headSide = async () => (await drawn()).find((d) => d.name === '상쇠').x;
+    const seen = new Set();
+    const t0 = Date.now();
+    while (((await len()) < 3 || seen.size < 2) && Date.now() - t0 < 40000) {
+      const st = await state();
+      if (st.p) await page.mouse.move(...at(st.p.x, st.p.y));
+      const now = await field.evaluate((f) => ({ a: JSON.parse(f.querySelector('[data-testid="es-state"]').textContent).a, x: new DOMMatrix(getComputedStyle(f.querySelector('[aria-label="상쇠"]')).transform).a }));
+      if (Math.abs(Math.cos(now.a)) > 0.3) {
+        expect(now.x, `방향 ${now.a}`).toBe(Math.cos(now.a) < 0 ? -1 : 1);
+        seen.add(now.x);
+      }
+      await page.waitForTimeout(50);
+    }
+    expect([...seen].sort()).toEqual([-1, 1]);
+    expect(Math.abs(await headSide())).toBe(1);
+    // 줄 뒤쪽 → 앞쪽 → 상쇠 차례
+    const names = (await drawn()).map((d) => d.name);
+    expect(names.slice(-4)).toEqual(['북', '장구', '징', '상쇠']);
+    await page.mouse.up();
+  });
+
+  test('을자진 그림: 마당 맨 위에 서도 그림이 잘리거나 위 글자를 가리지 않는다 (2026-12-31)', async ({ page }) => {
+    await openFormation(page, '을자진(乙字陣)');
+    const field = page.getByTestId('es-field');
+    await expect(field).toBeVisible();
+    expect(await field.evaluate((e) => getComputedStyle(e).overflowY)).toBe('visible');
+    const text = await page.getByText(/이번 최고/).filter({ visible: true }).first().boundingBox();
+    const box = await field.boundingBox();
+    // 판정으로 설 수 있는 가장 위(3%)에서 그림 꼭대기
+    expect(box.y + 3 + 0.03 * box.height - 44 * 1.1).toBeGreaterThanOrEqual(text.y + text.height - 1);
+  });
+
+  test('형명 그림: 장수와 네 깃발 그림이 보이고, 이름·방위 글자와 서로 겹치지 않는다 (2026-12-31)', async ({ page }) => {
+    await openFormation(page, '형명(形名)');
+    await expect.poll(async () => (await page.getByTestId('hm-phase').textContent()), { timeout: 20000 }).toBe('input');
+    await page.waitForTimeout(600); // 커졌던 깃발이 제자리로 돌아온 뒤
+    const general = await page.getByLabel('장수', { exact: true }).boundingBox();
+    expect(Math.round(general.height)).toBe(84);
+    const signal = await page.getByText(/^신호 \d+개$/).boundingBox();
+    expect(signal.y).toBeGreaterThanOrEqual(general.y + general.height - 1); // 그림 아래
+    const rects = [{ n: '장수', ...general }, { n: '신호', ...signal }];
+    for (const [k, name] of [['hyeonmu', '현무기 · 북'], ['cheongnyong', '청룡기 · 동'], ['jujak', '주작기 · 남'], ['baekho', '백호기 · 서']]) {
+      const flag = page.getByTestId(`hm-flag-${k}`);
+      const f = await flag.boundingBox();
+      const img = await flag.locator('img').first().evaluate((e) => ({ src: e.src, ok: e.complete && e.naturalWidth === 256, r: e.parentElement.getBoundingClientRect().toJSON() }));
+      expect(img.src).toContain(`hm_${k}`);
+      expect(img.ok, k).toBe(true);
+      const label = await flag.getByText(name, { exact: true }).boundingBox();
+      expect(label.y, name).toBeGreaterThanOrEqual(img.r.bottom - 1); // 글자는 그림 아래
+      expect(label.y + label.height, name).toBeLessThanOrEqual(f.y + f.height + 1);
+      rects.push({ n: k, ...f });
+    }
+    for (let i = 0; i < rects.length; i += 1) {
+      for (let j = i + 1; j < rects.length; j += 1) {
+        const [a, b] = [rects[i], rects[j]];
+        const over = Math.min(a.x + a.width, b.x + b.width) - Math.max(a.x, b.x) > 1 && Math.min(a.y + a.height, b.y + b.height) - Math.max(a.y, b.y) > 1;
+        expect(over, `${a.n}와 ${b.n}`).toBe(false);
+      }
+    }
+  });
+});

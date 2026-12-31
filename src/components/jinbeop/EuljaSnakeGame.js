@@ -1,5 +1,5 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { View, StyleSheet, Animated } from 'react-native';
+import React, { memo, useEffect, useRef, useState } from 'react';
+import { View, StyleSheet, Animated, Image } from 'react-native';
 import Text from '../../ui/Text';
 import SealButton from '../../ui/SealButton';
 import { useTime } from '../../ui/Mission';
@@ -8,7 +8,8 @@ import { colors } from '../../theme';
 import { t as i18nT } from '../../i18n';
 import { useRaf } from '../minigames/common';
 import { useArrowHold } from '../../utils/useTapKey';
-import { steer, placeOnPath, hitWall, hitSelf, touches, spawnPick, cutAt, speedFor, MAX_TURN, TOOLS, R_BODY } from '../../utils/euljaSnake';
+import { steer, placeOnPath, hitWall, hitSelf, touches, spawnPick, cutAt, speedFor, MAX_TURN, TOOLS, R_BODY, GAP, WALL } from '../../utils/euljaSnake';
+import { lineSides, RIGHT } from '../../utils/faceSide';
 import { starsFor, nextBest, loadBest, saveBest } from '../../utils/bestScore';
 
 // 2026-12-30 을자진 새 놀이 「상쇠 따라 줄 잇기」 — 장주영 확인: 을자진은 상쇠가 맨 앞에서 줄을 이끌고 치배들이 뒤를 따라 구불구불 돈다.
@@ -24,6 +25,22 @@ const SAFE_MS = 1200; // 부딪힌 뒤 잠깐 무적
 const IDLE_TURN = 0.95; // 손을 뗐을 때 도는 빠르기(초당 라디안) — 반지름 약 0.25의 큰 원
 const BEST_KEY = 'jinbeop.euljaSnake';
 const TOOL_COLOR = { 징: '#c9a227', 장구: '#c2563a', 북: '#5b7fb0', 소고: '#6b9a58' };
+// 2026-12-31: 동그라미 대신 그림. 크기는 이 숫자 하나로 바꾼다 — 그림만 커지고 부딪힘 판정(euljaSnake.js)은 그대로
+const SPRITE_PX = 44;
+const WRAP_GAP = 8;
+const LIFT = 0.6; // 그림을 중심에서 위로 올리는 비율 — 발(그림 맨 아래)이 판정 중심 근처에 온다
+const SPRITE = {
+  상쇠: require('../../../assets/sprites/pung_sangsoe.png'),
+  징: require('../../../assets/sprites/pung_jing.png'),
+  장구: require('../../../assets/sprites/pung_janggu.png'),
+  북: require('../../../assets/sprites/pung_buk.png'),
+  소고: require('../../../assets/sprites/pung_sogo.png'),
+};
+
+// 풍물패 한 사람. 원본은 오른쪽으로 가는 모습 — 돌리지 않고, 왼쪽으로 갈 때만 좌우로 뒤집는다
+const Person = memo(({ who, side = RIGHT }) => (
+  <Image source={SPRITE[who]} style={[styles.sprite, { transform: [{ scaleX: side }] }]} resizeMode="contain" accessibilityRole="image" accessibilityLabel={i18nT(who)} />
+));
 
 export default function EuljaSnakeGame({ onSuccess, onFail }) {
   const { timed } = useTime();
@@ -57,6 +74,7 @@ export default function EuljaSnakeGame({ onSuccess, onFail }) {
     toolNo: 0,
     elapsed: 0,
     keyTurn: 0,
+    sides: undefined, // 그림의 좌우(직전 방향을 기억해 깜빡이지 않게)
   });
 
   const start = () => {
@@ -166,7 +184,9 @@ export default function EuljaSnakeGame({ onSuccess, onFail }) {
       st.pickTool = TOOLS[st.toolNo % TOOLS.length];
       st.pick = spawnPick(Math.random, st.head, placeOnPath(st.hist, st.len));
     }
-    setView({ head: st.head, ang: st.ang, body: placeOnPath(st.hist, st.len), pick: st.pick, pickTool: st.pickTool, safe: now < st.safeUntil, tools: st.tools });
+    const line = placeOnPath(st.hist, st.len);
+    st.sides = lineSides(st.head, st.ang, line, GAP, st.sides);
+    setView({ head: st.head, ang: st.ang, body: line, sides: st.sides, pick: st.pick, pickTool: st.pickTool, safe: now < st.safeUntil, tools: st.tools });
   }, phase === 'playing');
 
   useArrowHold(
@@ -187,6 +207,9 @@ export default function EuljaSnakeGame({ onSuccess, onFail }) {
 
   const px = (p) => ({ left: p.x * size, top: p.y * size });
   const d = R_BODY * 2 * size + 6;
+  const sides = view.sides || { head: RIGHT, body: [] };
+  // 마당 맨 위에 서면 그림이 마당 밖으로 솟는다 — 자르지 않는 대신 위 글자를 가리지 않게 그만큼 비워 둔다
+  const headroom = Math.max(0, Math.ceil(SPRITE_PX * (0.5 + LIFT) - WALL * size - WRAP_GAP));
 
   return (
     <View style={styles.wrap} onLayout={(e) => setSize(Math.max(240, Math.min(340, Math.floor(e.nativeEvent.layout.width) - 8)))}>
@@ -202,7 +225,7 @@ export default function EuljaSnakeGame({ onSuccess, onFail }) {
 
       {phase !== 'over' ? (
         <View
-          style={[styles.field, { width: size, height: size }]}
+          style={[styles.field, { width: size, height: size, marginTop: headroom }]}
           onStartShouldSetResponder={() => true}
           onMoveShouldSetResponder={() => true}
           onResponderGrant={point}
@@ -214,18 +237,16 @@ export default function EuljaSnakeGame({ onSuccess, onFail }) {
         >
           <View pointerEvents="none" style={StyleSheet.absoluteFill}>
             {view.pick ? (
-              <View style={[styles.pick, px(view.pick), { width: d + 8, height: d + 8, marginLeft: -(d + 8) / 2, marginTop: -(d + 8) / 2, borderColor: TOOL_COLOR[view.pickTool] }]}>
-                <Text style={[styles.pickTxt, { color: TOOL_COLOR[view.pickTool] }]}>{i18nT(view.pickTool)}</Text>
-              </View>
+              <>
+                <View style={[styles.pick, px(view.pick), { width: d + 8, height: d + 8, marginLeft: -(d + 8) / 2, marginTop: -(d + 8) / 2, borderColor: TOOL_COLOR[view.pickTool] }]} />
+                <View style={[styles.spot, px(view.pick)]}><Person who={view.pickTool} /></View>
+              </>
             ) : null}
-            {view.body.map((p, i) => (
-              <View key={i} style={[styles.dot, px(p), { width: d, height: d, marginLeft: -d / 2, marginTop: -d / 2, backgroundColor: TOOL_COLOR[(view.tools || [])[i]] || colors.accent }]}>
-                <Text style={styles.dotTxt}>{i18nT((view.tools || [])[i] || '').slice(0, 1)}</Text>
-              </View>
+            {/* 겹칠 때 앞사람이 위에 오게 — 줄 맨 뒤부터 그리고 상쇠를 맨 나중에 */}
+            {view.body.map((p, i) => ({ p, i })).reverse().map(({ p, i }) => (
+              <View key={i} style={[styles.spot, px(p)]}><Person who={(view.tools || [])[i] || TOOLS[0]} side={sides.body[i]} /></View>
             ))}
-            <View style={[styles.head, px(view.head), { width: d + 6, height: d + 6, marginLeft: -(d + 6) / 2, marginTop: -(d + 6) / 2, opacity: view.safe ? 0.5 : 1 }]}>
-              <Text style={styles.headTxt}>{i18nT('쇠')}</Text>
-            </View>
+            <View style={[styles.spot, px(view.head), { opacity: view.safe ? 0.5 : 1 }]}><Person who="상쇠" side={sides.head} /></View>
           </View>
           <Text style={styles.hidden} testID="es-state">{JSON.stringify({ h: view.head, p: view.pick, a: view.ang })}</Text>
         </View>
@@ -246,17 +267,14 @@ export default function EuljaSnakeGame({ onSuccess, onFail }) {
 }
 
 const styles = StyleSheet.create({
-  wrap: { alignItems: 'center', width: '100%', paddingTop: 4, gap: 8 },
+  wrap: { alignItems: 'center', width: '100%', paddingTop: 4, gap: WRAP_GAP },
   topRow: { alignItems: 'center', gap: 2 },
   big: { fontSize: 30, fontWeight: '800', color: colors.ink },
   small: { fontSize: 12.5, color: colors.muted, fontWeight: '700', textAlign: 'center' },
-  field: { maxWidth: 340, alignSelf: 'center', borderRadius: 26, backgroundColor: '#efe4cf', borderWidth: 3, borderColor: '#d9c7a4', overflow: 'hidden' },
+  field: { maxWidth: 340, alignSelf: 'center', borderRadius: 26, backgroundColor: '#efe4cf', borderWidth: 3, borderColor: '#d9c7a4' },
   pick: { position: 'absolute', borderRadius: 999, borderWidth: 2.5, borderStyle: 'dashed', alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.7)' },
-  pickTxt: { fontSize: 11, fontWeight: '800' },
-  dot: { position: 'absolute', borderRadius: 999, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5, borderColor: '#fff' },
-  dotTxt: { fontSize: 10, color: '#fff', fontWeight: '800' },
-  head: { position: 'absolute', borderRadius: 999, backgroundColor: '#d64545', alignItems: 'center', justifyContent: 'center', borderWidth: 2.5, borderColor: '#fff' },
-  headTxt: { fontSize: 12, color: '#fff', fontWeight: '800' },
+  spot: { position: 'absolute', width: 0, height: 0 },
+  sprite: { position: 'absolute', width: SPRITE_PX, height: SPRITE_PX, left: -SPRITE_PX / 2, top: -SPRITE_PX * (0.5 + LIFT) },
   hidden: { display: 'none' },
   result: { alignItems: 'center', gap: 2 },
   stars: { fontSize: 34, color: colors.hwang, letterSpacing: 4 },

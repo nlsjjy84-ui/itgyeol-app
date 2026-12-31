@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { View, StyleSheet, Pressable, Animated } from 'react-native';
+import { View, StyleSheet, Pressable, Animated, Image } from 'react-native';
 import Text from '../../ui/Text';
 import SealButton from '../../ui/SealButton';
 import { play } from '../../utils/sound';
@@ -18,7 +18,16 @@ const PASS = 5;
 const STARS = [5, 8, 12];
 const BEST_KEY = 'jinbeop.hyeongmyeong';
 // 화면에 방위대로 — 위 북, 오른쪽 동, 아래 남, 왼쪽 서
-const SPOT = { hyeonmu: { top: 0, left: 98 }, cheongnyong: { top: 86, left: 196 }, jujak: { top: 172, left: 98 }, baekho: { top: 86, left: 0 } };
+// 2026-12-31: 가운데 장수 그림(84)과 「신호 n개」가 들어가도록 북·남 깃발 사이를 넓혔다
+const BOARD_H = 280;
+const SPOT = { hyeonmu: { top: 0, left: 98 }, cheongnyong: { top: 101, left: 196 }, jujak: { top: 202, left: 98 }, baekho: { top: 101, left: 0 } };
+const GENERAL = require('../../../assets/sprites/hm_jangsu.png');
+const FLAG_ART = {
+  hyeonmu: require('../../../assets/sprites/hm_hyeonmu.png'),
+  cheongnyong: require('../../../assets/sprites/hm_cheongnyong.png'),
+  jujak: require('../../../assets/sprites/hm_jujak.png'),
+  baekho: require('../../../assets/sprites/hm_baekho.png'),
+};
 
 function Flag({ k, lit, onPress, disabled }) {
   const f = FLAGS[k];
@@ -29,9 +38,9 @@ function Flag({ k, lit, onPress, disabled }) {
   return (
     <Animated.View style={[styles.flagSpot, SPOT[k], { transform: [{ scale: s }] }]}>
       <Pressable onPress={onPress} disabled={disabled} testID={`hm-flag-${k}`} accessibilityRole="button" accessibilityLabel={i18nT(f.name)}
-        style={[styles.flag, { backgroundColor: f.color, opacity: lit ? 1 : 0.55 }, k === 'baekho' && styles.flagWhite, lit && styles.flagLit]}>
-        <Text style={[styles.flagName, { color: f.ink }]}>{i18nT(f.name)}</Text>
-        <Text style={[styles.flagDir, { color: f.ink }]}>{i18nT(f.dir)}</Text>
+        style={[styles.flag, lit && styles.flagLit]}>
+        <Image source={FLAG_ART[k]} style={[styles.flagArt, { opacity: lit ? 1 : 0.55 }]} resizeMode="contain" />
+        <Text style={styles.flagName} numberOfLines={2}>{i18nT(f.name)} · {i18nT(f.dir)}</Text>
       </Pressable>
     </Animated.View>
   );
@@ -165,7 +174,7 @@ export default function HyeongmyeongGame({ onSuccess, onFail }) {
         <View style={styles.field}>
           <View style={styles.board}>
             <View style={styles.general}>
-              <Text style={styles.generalTxt}>{i18nT('장수')}</Text>
+              <Image source={GENERAL} style={styles.generalArt} resizeMode="contain" accessibilityRole="image" accessibilityLabel={i18nT('장수')} />
               <Text style={styles.generalSub}>{i18nT('신호 {p0}개', { p0: seqLen })}</Text>
             </View>
             {Object.keys(FLAGS).map((k) => (
@@ -197,16 +206,15 @@ const styles = StyleSheet.create({
   big: { fontSize: 30, fontWeight: '800', color: colors.ink },
   small: { fontSize: 13, color: colors.muted, fontWeight: '700' },
   field: { width: '100%', maxWidth: 340, borderRadius: 22, backgroundColor: colors.paper, alignItems: 'center', paddingVertical: 16 },
-  board: { width: 290, height: 250, position: 'relative' },
-  general: { position: 'absolute', left: 105, top: 95, width: 80, height: 60, borderRadius: 30, backgroundColor: colors.hwang, alignItems: 'center', justifyContent: 'center' },
-  generalTxt: { fontSize: 15, fontWeight: '800', color: colors.ink },
-  generalSub: { fontSize: 11, fontWeight: '700', color: colors.ink },
+  board: { width: 290, height: BOARD_H, position: 'relative' },
+  general: { position: 'absolute', left: 98, top: 88, width: 94, alignItems: 'center' },
+  generalArt: { width: 84, height: 84 },
+  generalSub: { fontSize: 12, lineHeight: 16, fontWeight: '700', color: colors.ink },
   flagSpot: { position: 'absolute', width: 94, height: 78 },
-  flag: { flex: 1, borderRadius: 14, alignItems: 'center', justifyContent: 'center', borderTopRightRadius: 4, borderBottomRightRadius: 4 },
-  flagWhite: { borderWidth: 1.5, borderColor: '#c9c2b2' },
+  flag: { flex: 1, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.paper },
+  flagArt: { width: 58, height: 58 },
   flagLit: { shadowColor: '#000', shadowOpacity: 0.25, shadowRadius: 8, shadowOffset: { width: 0, height: 3 } },
-  flagName: { fontSize: 15, fontWeight: '800' },
-  flagDir: { fontSize: 12, fontWeight: '700' },
+  flagName: { fontSize: 12, lineHeight: 15, fontWeight: '800', color: colors.ink, textAlign: 'center' },
   hidden: { display: 'none' },
   result: { alignItems: 'center', gap: 2 },
   stars: { fontSize: 34, color: colors.hwang, letterSpacing: 4 },
