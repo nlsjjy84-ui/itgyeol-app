@@ -447,3 +447,160 @@ test('세종의 글자판: 시간 제한 없이 하면 지우기가 적을수록
   }
   await expect(shown(page, '다음 글자 도전!').first()).toBeVisible();
 });
+
+// ── 창준이 부르면 활자 찾기 · 먹 바르고 문질러 찍기 (2026-12-31) ──
+const TC_TEXT = '직지심체훈민정음금속활자팔만대장경';
+async function openPrintGame(page, name, { free } = {}) {
+  await openPrintPicker(page);
+  await press(page, shown(page, name).first());
+  await press(page, shown(page, free ? '시간 제한 없이 천천히 해볼래요' : '시작하기').first());
+  await dismissSenses(page);
+}
+const tcTiles = (page) => page.locator('[data-testid^="tc-tile-"]');
+const tcPlate = (page) => page.getByTestId('tc-plate');
+/** 부르는 글자를 n번 찾아 누른다 */
+async function setTypes(page, from, to) {
+  for (let i = from; i < to; i += 1) {
+    await expect(page.getByTestId('tc-call')).toHaveText(`${TC_TEXT[i]}!`);
+    await page.waitForTimeout(350); // 상자가 바뀐 직후 0.3초는 누름을 받지 않는다
+    await page.getByTestId(`tc-tile-${TC_TEXT[i]}`).click();
+    await expect(page.getByTestId('tc-score')).toContainText(`꽂은 활자 ${i + 1}개`);
+  }
+}
+/** 부르는 글자가 아닌 활자 하나를 누른다 */
+async function wrongType(page, ch) {
+  await page.waitForTimeout(350);
+  const ids = await tcTiles(page).evaluateAll((els) => els.filter((e) => e.getAttribute('aria-disabled') !== 'true').map((e) => e.dataset.testid));
+  await page.getByTestId(ids.find((id) => id !== `tc-tile-${ch}`)).click();
+}
+
+test('활자 찾기: 부른 활자를 누르면 판에 꽂히고, 틀리면 「오자!」, 한 줄이 차면 종이에 찍힌다 (2026-12-31)', async ({ page }) => {
+  await openPrintGame(page, '창준이 부르면 활자 찾기', { free: true });
+  await expect(page.getByTestId('tc-call')).toHaveText('직!');
+  await expect(tcTiles(page)).toHaveCount(6);
+  await expect(tcPlate(page)).toHaveAttribute('aria-label', '');
+  // 상자의 활자는 거울 글자
+  expect(await page.getByTestId('tc-tile-직').locator('[dir="auto"]').first().evaluate((e) => getComputedStyle(e).transform)).toBe('matrix(-1, 0, 0, 1, 0, 0)');
+  await wrongType(page, '직');
+  await expect(page.getByTestId('tc-flash')).toHaveText('오자!');
+  await expect(page.getByTestId('tc-chances')).toHaveText('♥♥♡');
+  await expect(tcPlate(page)).toHaveAttribute('aria-label', ''); // 틀린 활자는 꽂히지 않는다
+  await setTypes(page, 0, 1);
+  await expect(tcPlate(page)).toHaveAttribute('aria-label', '직');
+  await expect(tcPlate(page)).toContainText('직');
+  await setTypes(page, 1, 4);
+  await expect(page.getByTestId('tc-paper')).toHaveAttribute('aria-label', '직지심체');
+  await expect(page.getByTestId('tc-call')).toHaveText('훈!');
+  await expect(tcTiles(page)).toHaveCount(9);
+  await setTypes(page, 4, 8);
+  await expect(page.getByTestId('tc-call')).toHaveText('금!');
+  await expect(tcTiles(page)).toHaveCount(12);
+});
+
+test('활자 찾기: 기회 세 번을 다 쓰면 별과 내 기록 — 한 줄이면 통과하고 다음 놀이도 이어진다 (2026-12-31)', async ({ page }) => {
+  await openPrintGame(page, '창준이 부르면 활자 찾기', { free: true });
+  await setTypes(page, 0, 3);
+  for (let i = 0; i < 3; i += 1) await wrongType(page, '체');
+  const result = page.getByTestId('tc-result');
+  await expect(result).toContainText('☆☆☆활자 3개를 꽂았어요내 최고 기록!');
+  await page.waitForTimeout(2500);
+  await expect(shown(page, '다음 글자 도전!')).toHaveCount(0); // 한 줄이 안 되면 통과가 아니다
+  await page.getByTestId('tc-replay').click();
+  await setTypes(page, 0, 5);
+  for (let i = 0; i < 3; i += 1) await wrongType(page, '민');
+  await expect(result).toContainText('★☆☆활자 5개를 꽂았어요내 최고 기록!');
+  expect(await page.evaluate(() => localStorage.getItem('itgyeol.best.print.typeCall'))).toBe('5');
+  await press(page, shown(page, '다음 글자 도전!').first());
+  await press(page, shown(page, '시작하기').first());
+  await expect(page.getByText(/활자는 글자를 거울에 비친 모양으로 새겨요/).filter({ visible: true }).first()).toBeVisible();
+});
+
+test('활자 찾기: 시간 제한이 있으면 못 찾을 때 기회가 줄고, 없으면 기다려 준다 (2026-12-31)', async ({ page }) => {
+  await openPrintGame(page, '창준이 부르면 활자 찾기');
+  await expect(page.getByTestId('tc-flash')).toHaveText('놓쳤어요!', { timeout: 13000 });
+  await expect(page.getByTestId('tc-chances')).toHaveText('♥♥♡');
+  await expect(page.getByTestId('tc-call')).toHaveText('직!'); // 같은 글자를 다시 부른다
+  await openPrintGame(page, '창준이 부르면 활자 찾기', { free: true });
+  await page.waitForTimeout(12000);
+  await expect(page.getByTestId('tc-chances')).toHaveText('♥♥♥');
+});
+
+/** 판을 줄마다(0~4) 왼쪽 끝에서 오른쪽 끝까지 times번 쓴다 */
+async function rubBoard(page, times, rows = [0, 1, 2, 3, 4]) {
+  await page.getByTestId('ir-board').scrollIntoViewIfNeeded();
+  const box = await page.getByTestId('ir-board').boundingBox();
+  const cell = box.width / 8;
+  for (let k = 0; k < times; k += 1) {
+    for (const r of rows) {
+      await page.mouse.move(box.x + 2, box.y + (r + 0.5) * cell);
+      await page.mouse.down();
+      await page.mouse.move(box.x + box.width - 2, box.y + (r + 0.5) * cell, { steps: 12 });
+      await page.mouse.up();
+    }
+  }
+}
+
+test('목판 찍기: 먹 바르고 종이 덮고 문지른 뒤 들추면 결과와 별·내 기록, 「한 장 더 찍기」 (2026-12-31)', async ({ page }) => {
+  await openPrintGame(page, '먹 바르고 문질러 찍기');
+  await page.getByTestId('ir-cover').click({ force: true });
+  await expect(page.getByTestId('ir-step')).toHaveText('① 먹 바르기'); // 먹을 바르기 전에는 덮을 수 없다
+  await rubBoard(page, 2);
+  await page.getByTestId('ir-cover').click();
+  await expect(page.getByTestId('ir-step')).toHaveText('② 문지르기');
+  await rubBoard(page, 2);
+  await page.getByTestId('ir-lift').click();
+  const result = page.getByTestId('ir-result');
+  await expect(page.getByTestId('ir-print')).toBeVisible();
+  await expect(result).toContainText('★★★고르게 찍힌 곳 100%내 최고 기록!빈 칸 0 · 흐림 0 · 번짐 0');
+  expect(await page.evaluate(() => localStorage.getItem('itgyeol.best.print.inkRub'))).toBe('100');
+  await expect(shown(page, '다음 글자 도전!').first()).toBeVisible();
+  await press(page, shown(page, '닫기').first());
+  // 한 장 더: 먹을 두 줄만, 너무 많이 바르면 번지고 나머지는 빈다 — 통과가 아니다
+  await page.getByTestId('ir-again').click();
+  await expect(page.getByTestId('ir-step')).toHaveText('① 먹 바르기');
+  await rubBoard(page, 5, [0, 1]);
+  await expect(page.getByTestId('ir-msg')).toContainText('먹이 진함');
+  await page.getByTestId('ir-cover').click();
+  await rubBoard(page, 2);
+  await page.getByTestId('ir-lift').click();
+  await expect(result).toContainText('☆☆☆고르게 찍힌 곳 0%빈 칸 24 · 흐림 0 · 번짐 16');
+  await expect(page.getByTestId('ir-smudge')).toHaveCount(16);
+  await expect(page.getByTestId('ir-again')).toBeVisible();
+});
+
+test('목판 찍기: 문지른 자리만 찍힌다 (2026-12-31)', async ({ page }) => {
+  await openPrintGame(page, '먹 바르고 문질러 찍기');
+  await rubBoard(page, 2);
+  await page.getByTestId('ir-cover').click();
+  await rubBoard(page, 2, [0, 1, 2]);
+  await rubBoard(page, 1, [3]);
+  await page.getByTestId('ir-lift').click();
+  await expect(page.getByTestId('ir-result')).toContainText('★☆☆고르게 찍힌 곳 60%내 최고 기록!빈 칸 8 · 흐림 8 · 번짐 0');
+});
+
+test.describe('손가락', () => {
+  test.use({ hasTouch: true, viewport: { width: 360, height: 640 } });
+  test('목판 찍기: 손가락으로 세로로 쓸어도 화면이 따라 움직이지 않고 먹이 발린다 (2026-12-31)', async ({ page }) => {
+    await openPrintGame(page, '먹 바르고 문질러 찍기');
+    const board = page.getByTestId('ir-board');
+    await board.scrollIntoViewIfNeeded();
+    const box = await board.boundingBox();
+    const cell = box.width / 8;
+    const cdp = await page.context().newCDPSession(page);
+    const touch = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+    for (let c = 0; c < 8; c += 1) {
+      for (let k = 0; k < 6; k += 1) { // 여섯 번 — 번질 만큼
+        const x = box.x + (c + 0.5) * cell;
+        await touch('touchStart', x, box.y + box.height - 3);
+        for (let i = 1; i <= 8; i += 1) await touch('touchMove', x, box.y + box.height - 3 - (i / 8) * (box.height - 6));
+        await touch('touchEnd');
+      }
+      if (c === 0) expect((await board.boundingBox()).y).toBe(box.y);
+    }
+    expect((await board.boundingBox()).y).toBe(box.y);
+    await page.getByTestId('ir-cover').click();
+    await rubBoard(page, 2);
+    await page.getByTestId('ir-lift').click();
+    await expect(page.getByTestId('ir-result')).toContainText('빈 칸 0 · 흐림 0 · 번짐 40'); // 손가락이 끝까지 쓸었다
+  });
+});

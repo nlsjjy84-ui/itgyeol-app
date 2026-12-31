@@ -27,6 +27,7 @@ import { t as i18nT } from '../i18n';
 import { useDemoWin } from '../utils/demoHook';
 
 const MATCH_THRESHOLD = 34; // px
+const SFX_ONLY_MODES = ['jamoMerge', 'sejongKeys', 'typeCall', 'inkRub'];
 
 // 자모 조각마다 각도와 색을 다르게 줘서, 가지런히 놓인 글자가 아니라
 // 자음·모음 하나하나의 생김새를 스스로 알아보고 맞추도록 한다.
@@ -362,8 +363,8 @@ export default function PrintScreen({ navigation }) {
   }
 
   function completeSuccess(result) {
-    // 「글자 키우기」·「세종의 글자판」은 국악기 없이 효과음만 — 놀이 안에서 이미 shine을 울렸다
-    if (type.mode !== 'jamoMerge' && type.mode !== 'sejongKeys') {
+    // 이 놀이들은 국악기 없이 효과음만 — 놀이 안에서 이미 shine을 울렸다
+    if (!SFX_ONLY_MODES.includes(type.mode)) {
       play('stamp');
       setTimeout(() => play('jing'), 200);
       setTimeout(() => play('piri'), 600);
