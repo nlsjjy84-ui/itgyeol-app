@@ -19,8 +19,18 @@ const STARS = [5, 8, 12];
 const BEST_KEY = 'jinbeop.hyeongmyeong';
 // 화면에 방위대로 — 위 북, 오른쪽 동, 아래 남, 왼쪽 서
 // 2026-12-31: 가운데 장수 그림(84)과 「신호 n개」가 들어가도록 북·남 깃발 사이를 넓혔다
-const BOARD_H = 280;
-const SPOT = { hyeonmu: { top: 0, left: 98 }, cheongnyong: { top: 101, left: 196 }, jujak: { top: 202, left: 98 }, baekho: { top: 101, left: 0 } };
+// 깃발 자리(그림 72 + 이름 한 줄) · 틈 · 장수(그림 84 + 글자 한 줄) · 틈 · 깃발 자리. 틈은 깃발이 1.22배로 커질 때 장수를 덮지 않을 만큼
+const ART = 72;
+const SPOT_W = 94;
+const SPOT_H = 90;
+const GENERAL_H = 100;
+const SPACE = 16;
+const BOARD_W = 290;
+const BOARD_H = SPOT_H * 2 + GENERAL_H + SPACE * 2;
+const MID_X = (BOARD_W - SPOT_W) / 2;
+const MID_Y = (BOARD_H - SPOT_H) / 2;
+const SPOT = { hyeonmu: { top: 0, left: MID_X }, cheongnyong: { top: MID_Y, left: BOARD_W - SPOT_W }, jujak: { top: BOARD_H - SPOT_H, left: MID_X }, baekho: { top: MID_Y, left: 0 } };
+const DIM = 0.85; // 들지 않은 깃발 — 색이 바로 구분되게 조금만 흐리게. 든 깃발은 커지는 움직임과 그림자로 알린다
 const GENERAL = require('../../../assets/sprites/hm_jangsu.png');
 const FLAG_ART = {
   hyeonmu: require('../../../assets/sprites/hm_hyeonmu.png'),
@@ -39,7 +49,7 @@ function Flag({ k, lit, onPress, disabled }) {
     <Animated.View style={[styles.flagSpot, SPOT[k], { transform: [{ scale: s }] }]}>
       <Pressable onPress={onPress} disabled={disabled} testID={`hm-flag-${k}`} accessibilityRole="button" accessibilityLabel={i18nT(f.name)}
         style={[styles.flag, lit && styles.flagLit]}>
-        <Image source={FLAG_ART[k]} style={[styles.flagArt, { opacity: lit ? 1 : 0.55 }]} resizeMode="contain" />
+        <Image source={FLAG_ART[k]} style={[styles.flagArt, { opacity: lit ? 1 : DIM }]} resizeMode="contain" />
         <Text style={styles.flagName} numberOfLines={2}>{i18nT(f.name)} · {i18nT(f.dir)}</Text>
       </Pressable>
     </Animated.View>
@@ -206,13 +216,13 @@ const styles = StyleSheet.create({
   big: { fontSize: 30, fontWeight: '800', color: colors.ink },
   small: { fontSize: 13, color: colors.muted, fontWeight: '700' },
   field: { width: '100%', maxWidth: 340, borderRadius: 22, backgroundColor: colors.paper, alignItems: 'center', paddingVertical: 16 },
-  board: { width: 290, height: BOARD_H, position: 'relative' },
-  general: { position: 'absolute', left: 98, top: 88, width: 94, alignItems: 'center' },
+  board: { width: BOARD_W, height: BOARD_H, position: 'relative' },
+  general: { position: 'absolute', left: MID_X, top: SPOT_H + SPACE, width: SPOT_W, alignItems: 'center' },
   generalArt: { width: 84, height: 84 },
   generalSub: { fontSize: 12, lineHeight: 16, fontWeight: '700', color: colors.ink },
-  flagSpot: { position: 'absolute', width: 94, height: 78 },
+  flagSpot: { position: 'absolute', width: SPOT_W, height: SPOT_H },
   flag: { flex: 1, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.paper },
-  flagArt: { width: 58, height: 58 },
+  flagArt: { width: ART, height: ART },
   flagLit: { shadowColor: '#000', shadowOpacity: 0.25, shadowRadius: 8, shadowOffset: { width: 0, height: 3 } },
   flagName: { fontSize: 12, lineHeight: 15, fontWeight: '800', color: colors.ink, textAlign: 'center' },
   hidden: { display: 'none' },

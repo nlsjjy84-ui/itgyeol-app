@@ -102,7 +102,7 @@ const ui = {
   "크게 돌수록 줄이 덜 엉켜요. 마당 가장자리를 따라 넓게 돌아 봐요!": "大きく回るほど列が絡みにくくなります。広場の端に沿って広く回ってみよう！",
   "마당 끝에 닿았어요 — 안쪽으로 돌려요": "広場の端に当たりました — 内側に向けましょう",
   "줄이 엉켰어요 — 부딪힌 자리부터 끊겼어요": "列が絡まりました — ぶつかった所から切れました",
-  "{p0}이(가) 줄에 붙었어요!": "{p0}が列に加わりました！",
+  "{p0} 줄에 붙었어요!": "{p0}が列に加わりました！",
   "줄 {p0}명": "列{p0}人",
   "이번 최고 {p0}명": "今回のベスト{p0}人",
   "가장 길게 {p0}명을 이었어요": "最長で{p0}人つなぎました",
@@ -3050,5 +3050,7 @@ const game = { julneomgi: '縄跳び', juldarigi: '綱引き', sangmo: 'サン�
 const scene = { jinbeop: '陣法', print: '訓民正音 · 印刷', hangul: 'ハングル・テトリス' };
 const ohang = { mok: '木', hwa: '火', to: '土', geum: '金', su: '水' };
 const who = { pung: 'プンイ', gyeol: 'キョリ' };
+// 을자진의 악기 이름 — 「북」이 방위(북쪽)와 같은 글자라 화면 문장 사전(ui)과 따로 둔다
+const tool = { jing: 'チン', janggu: 'チャング', buk: 'プク', sogo: 'ソゴ' };
 
-export default { ui, group, group_intro, item, item_about, variant, variant_note, tasteGroup, taste, game, scene, ohang, who };
+export default { ui, tool, group, group_intro, item, item_about, variant, variant_note, tasteGroup, taste, game, scene, ohang, who };

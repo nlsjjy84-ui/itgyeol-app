@@ -5,7 +5,8 @@ import SealButton from '../../ui/SealButton';
 import { useTime } from '../../ui/Mission';
 import { play } from '../../utils/sound';
 import { colors } from '../../theme';
-import { t as i18nT } from '../../i18n';
+import { t as i18nT, L, getLang } from '../../i18n';
+import { iGa } from '../../utils/josa';
 import { useRaf } from '../minigames/common';
 import { useArrowHold } from '../../utils/useTapKey';
 import { steer, placeOnPath, hitWall, hitSelf, touches, spawnPick, cutAt, speedFor, MAX_TURN, TOOLS, R_BODY, GAP, WALL } from '../../utils/euljaSnake';
@@ -37,9 +38,13 @@ const SPRITE = {
   소고: require('../../../assets/sprites/pung_sogo.png'),
 };
 
+const TOOL_ID = { 징: 'jing', 장구: 'janggu', 북: 'buk', 소고: 'sogo' };
+// 지금 언어의 이름. 악기는 언어팩의 tool에서 찾는다(「북」이 방위 북쪽으로 번역되지 않게)
+const nameOf = (who) => (TOOL_ID[who] ? L('tool', TOOL_ID[who], who) : i18nT(who));
+
 // 풍물패 한 사람. 원본은 오른쪽으로 가는 모습 — 돌리지 않고, 왼쪽으로 갈 때만 좌우로 뒤집는다
 const Person = memo(({ who, side = RIGHT }) => (
-  <Image source={SPRITE[who]} style={[styles.sprite, { transform: [{ scaleX: side }] }]} resizeMode="contain" accessibilityRole="image" accessibilityLabel={i18nT(who)} />
+  <Image source={SPRITE[who]} style={[styles.sprite, { transform: [{ scaleX: side }] }]} resizeMode="contain" accessibilityRole="image" accessibilityLabel={nameOf(who)} />
 ));
 
 export default function EuljaSnakeGame({ onSuccess, onFail }) {
@@ -179,7 +184,8 @@ export default function EuljaSnakeGame({ onSuccess, onFail }) {
       play('tap');
       pop.setValue(1.5);
       Animated.spring(pop, { toValue: 1, useNativeDriver: false, speed: 24, bounciness: 12 }).start();
-      setMsg(i18nT('{p0}이(가) 줄에 붙었어요!', { p0: i18nT(st.pickTool) }));
+      const name = nameOf(st.pickTool);
+      setMsg(i18nT('{p0} 줄에 붙었어요!', { p0: getLang() === 'ko' ? iGa(name) : name }));
       st.toolNo += 1;
       st.pickTool = TOOLS[st.toolNo % TOOLS.length];
       st.pick = spawnPick(Math.random, st.head, placeOnPath(st.hist, st.len));

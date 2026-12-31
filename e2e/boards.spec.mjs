@@ -1,4 +1,5 @@
 // 판 여섯 개와 전래놀이 열두 가지가 모두 열리고 미션까지 보이는지
+import { readFileSync } from 'node:fs';
 import { test, expect, openHome, enterBoard, press, dismissSenses, BOARDS, FOLK_GAMES } from './helpers.mjs';
 
 for (const name of BOARDS) {
@@ -678,7 +679,8 @@ test.describe('390px 폰', () => {
     for (const [k, name] of [['hyeonmu', '현무기 · 북'], ['cheongnyong', '청룡기 · 동'], ['jujak', '주작기 · 남'], ['baekho', '백호기 · 서']]) {
       const flag = page.getByTestId(`hm-flag-${k}`);
       const f = await flag.boundingBox();
-      const img = await flag.locator('img').first().evaluate((e) => ({ src: e.src, ok: e.complete && e.naturalWidth === 256, r: e.parentElement.getBoundingClientRect().toJSON() }));
+      const img = await flag.locator('img').first().evaluate((e) => ({ src: e.src, ok: e.complete && e.naturalWidth === 256, dim: Number(getComputedStyle(e.parentElement).opacity), r: e.parentElement.getBoundingClientRect().toJSON() }));
+      expect([img.r.width, img.r.height, img.dim], k).toEqual([72, 72, 0.85]);
       expect(img.src).toContain(`hm_${k}`);
       expect(img.ok, k).toBe(true);
       const label = await flag.getByText(name, { exact: true }).boundingBox();
@@ -693,5 +695,73 @@ test.describe('390px 폰', () => {
         expect(over, `${a.n}와 ${b.n}`).toBe(false);
       }
     }
+  });
+
+  test('형명: 든 깃발은 커지고 또렷해지며 그림자가 생긴다 — 장수를 덮지 않는다 (2026-12-31)', async ({ page }) => {
+    await openFormation(page, '형명(形名)');
+    await expect.poll(async () => (await page.getByTestId('hm-phase').textContent()), { timeout: 20000 }).toBe('input');
+    await page.waitForTimeout(600);
+    // 네 깃발이 가장 커졌을 때(1.22배)의 자리를 계산해 장수 그림의 실제 몸(가운데 약 45%)과 견준다
+    const g = await page.getByLabel('장수', { exact: true }).boundingBox();
+    const body = { l: g.x + g.width * 0.27, r: g.x + g.width * 0.73, t: g.y, b: g.y + g.height };
+    for (const k of ['hyeonmu', 'cheongnyong', 'jujak', 'baekho']) {
+      const f = await page.getByTestId(`hm-flag-${k}`).boundingBox();
+      const [dx, dy] = [f.width * 0.11, f.height * 0.11];
+      const over = Math.min(f.x + f.width + dx, body.r) - Math.max(f.x - dx, body.l) > 0 && Math.min(f.y + f.height + dy, body.b) - Math.max(f.y - dy, body.t) > 0;
+      expect(over, k).toBe(false);
+    }
+    // 틀려서 신호를 다시 볼 때 — 든 깃발 하나만 또렷하고(1) 그림자가 있다
+    const seq = ((await page.getByTestId('hm-seq').textContent()) || '').split(',');
+    await page.getByTestId(`hm-flag-${['hyeonmu', 'jujak'].find((k) => k !== seq[0])}`).click();
+    const look = () => page.locator('[data-testid^="hm-flag-"]').evaluateAll((els) => els.map((e) => ({ k: e.dataset.testid.slice(8), o: getComputedStyle(e.querySelector('img').parentElement).opacity, w: e.getBoundingClientRect().width, shadow: getComputedStyle(e).boxShadow !== 'none' })).filter((x) => x.o === '1' && x.w > 108));
+    await expect.poll(async () => (await look()).map((x) => `${x.k} ${x.shadow}`), { timeout: 8000, intervals: [30] }).toEqual([`${seq[0]} true`]);
+  });
+
+  /** 치배를 n명 이을 때까지 상쇠를 치배 쪽으로 끌며, 그동안 나온 안내 글을 모은다 */
+  async function gather(page, n) {
+    const field = page.getByTestId('es-field');
+    await expect(field).toBeVisible();
+    await field.scrollIntoViewIfNeeded();
+    const box = await field.boundingBox();
+    const seen = [];
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.down();
+    const t0 = Date.now();
+    while (Date.now() - t0 < 45000) {
+      const msg = await page.getByTestId('es-msg').innerText();
+      if (seen[seen.length - 1] !== msg) seen.push(msg);
+      if (parseInt((await page.getByTestId('es-len').innerText()).replace(/[^0-9]/g, ''), 10) >= n) break;
+      const st = JSON.parse((await page.getByTestId('es-state').textContent()) || '{}');
+      if (st.p) await page.mouse.move(box.x + 3 + st.p.x * (box.width - 6), box.y + 3 + st.p.y * (box.height - 6));
+      await page.waitForTimeout(50);
+    }
+    seen.push(await page.getByTestId('es-msg').innerText());
+    await page.mouse.up();
+    return seen;
+  }
+
+  test('을자진: 악기 이름의 받침에 맞게 「징이·장구가·북이·소고가 줄에 붙었어요!」 (2026-12-31)', async ({ page }) => {
+    await openFormation(page, '을자진(乙字陣)');
+    const seen = await gather(page, 4);
+    for (const w of ['징이', '장구가', '북이', '소고가']) expect(seen).toContain(`${w} 줄에 붙었어요!`);
+    expect(seen.join()).not.toContain('(가)');
+  });
+
+  test('을자진(English): 악기 북은 North가 아니라 Buk, 조사 없는 문장 (2026-12-31)', async ({ page }) => {
+    const src = readFileSync(new URL('../src/i18n/en.js', import.meta.url), 'utf8');
+    const { default: en } = await import(`data:text/javascript;base64,${Buffer.from(src).toString('base64')}`);
+    const T = (ko) => { expect(en.ui[ko], `영어 번역: ${ko}`).toBeTruthy(); return en.ui[ko]; };
+    await openHome(page);
+    await page.getByText('English', { exact: true }).filter({ visible: true }).first().click();
+    await page.getByTestId('home-board-jinbeop').filter({ visible: true }).first().click();
+    const no = page.getByText(T('쓰지 않고 놀기'), { exact: true }).filter({ visible: true }).first();
+    await no.click({ timeout: 4000, force: true }).catch(() => {}); // 카메라 질문이 뜨면 닫는다
+    const tile = page.getByText(T('을자진(乙字陣)'), { exact: true }).filter({ visible: true }).first();
+    if (!(await tile.isVisible().catch(() => false))) await page.getByText(T('다른 놀이 고르기')).filter({ visible: true }).first().click();
+    await tile.click();
+    await page.getByText(T('시작하기'), { exact: true }).filter({ visible: true }).first().click();
+    const seen = await gather(page, 3);
+    for (const w of ['Jing', 'Janggu', 'Buk']) expect(seen).toContain(`${w} joined the line!`);
+    await expect(page.getByTestId('es-field').getByLabel('North')).toHaveCount(0);
   });
 });

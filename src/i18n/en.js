@@ -104,7 +104,7 @@ const ui = {
   "크게 돌수록 줄이 덜 엉켜요. 마당 가장자리를 따라 넓게 돌아 봐요!": "The wider you turn, the less the line tangles. Try circling wide along the edge of the yard!",
   "마당 끝에 닿았어요 — 안쪽으로 돌려요": "You hit the edge of the yard — turn back inside",
   "줄이 엉켰어요 — 부딪힌 자리부터 끊겼어요": "The line tangled — it broke where you hit it",
-  "{p0}이(가) 줄에 붙었어요!": "{p0} joined the line!",
+  "{p0} 줄에 붙었어요!": "{p0} joined the line!",
   "줄 {p0}명": "Line: {p0}",
   "이번 최고 {p0}명": "This round's best {p0}",
   "가장 길게 {p0}명을 이었어요": "Your longest line was {p0}",
@@ -3130,5 +3130,7 @@ const game = {
 const scene = { jinbeop: 'Jinbeop', print: 'Hunminjeongeum · Printing', hangul: 'Hangul Tetris' };
 const ohang = { mok: 'Wood (木)', hwa: 'Fire (火)', to: 'Earth (土)', geum: 'Metal (金)', su: 'Water (水)' };
 const who = { pung: 'Pungi', gyeol: 'Gyeori' };
+// 을자진의 악기 이름 — 「북」이 방위(북쪽)와 같은 글자라 화면 문장 사전(ui)과 따로 둔다
+const tool = { jing: 'Jing', janggu: 'Janggu', buk: 'Buk', sogo: 'Sogo' };
 
-export default { ui, group, group_intro, item, item_about, variant, variant_note, tasteGroup, taste, game, scene, ohang, who };
+export default { ui, tool, group, group_intro, item, item_about, variant, variant_note, tasteGroup, taste, game, scene, ohang, who };
