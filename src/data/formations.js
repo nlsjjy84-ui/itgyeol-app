@@ -195,6 +195,19 @@ export { formationTemplate };
 
 export const FORMATIONS = [
   {
+    id: 'padstory1',
+    name: '진으로 막아라 · 1판',
+    tag: '역사 진법',
+    level: 'easy', // 성인반·아동반 모두 맨 앞
+    // 2027-01-01 조이스틱 + 버튼 세 개로 하는 이야기형 놀이. 규칙은 utils/padStory.js, 조작 부품은 components/controls/GamePad.js
+    mechanic: 'padStory',
+    description:
+      '장수를 몰고 다니며 군사를 모으고, 상황에 따라 네모난 방진으로 버티거나 뾰족한 예진으로 뚫고 나가는 이야기 놀이입니다. 훈련장에서 들판을 지나 적장 앞까지 이어집니다.',
+    // 가운데 장수, 둘레에 군사 여섯 — 방진
+    positions: [{ x: 0.5, y: 0.5 }, { x: 0.2, y: 0.2 }, { x: 0.5, y: 0.2 }, { x: 0.8, y: 0.2 }, { x: 0.8, y: 0.8 }, { x: 0.5, y: 0.8 }, { x: 0.2, y: 0.8 }],
+    tip: '먼저 훈련장에서 마음껏 돌아다니게 두세요. 들판에서는 「움직이지 말고 네모로 버티기」, 적장 앞에서는 「뚫고 나서 바로 모여!」 두 마디만 알려 주면 충분합니다.',
+  },
+  {
     id: 'wonjin',
     name: '원진(圓陣)',
     tag: '풍물',

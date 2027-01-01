@@ -10,6 +10,7 @@ import { colors } from '../theme';
 import { play } from '../utils/sound';
 import { t } from '../i18n';
 import { t as i18nT } from '../i18n';
+import { forDevice } from '../utils/touchText';
 
 // ── 시간 설정 ─────────────────────────────────────────────
 // 예전에는 판마다 7~16초라 읽고 이해하기도 전에 끝났다. 이제 기본 시간을 3배로 늘리고,
@@ -49,7 +50,7 @@ function makeTime(timed) {
 
 // ── 미션 안내 카드 ───────────────────────────────────────
 // 한 판을 시작하기 전에 "이야기 한 줄 → 해야 할 일 한 줄 → 하는 방법 → 완성 예시"를 보여 준다.
-// info = { kicker, title, story, mission, steps: [string], example: node, tip }
+// info = { kicker, title, story, mission, steps: [string], example: node, tip, notes: [string] }  — notes: 근거(기록)와 놀이 규칙을 작게
 export function MissionCard({ info, onStart, onStartFree, startLabel }) {
   useEffect(() => {
     play('drum');
@@ -88,12 +89,17 @@ export function MissionCard({ info, onStart, onStartFree, startLabel }) {
               <View style={styles.stepNo}>
                 <Text style={styles.stepNoText}>{i + 1}</Text>
               </View>
-              <Text style={styles.stepText}>{i18nT(s)}</Text>
+              <Text style={styles.stepText}>{forDevice(i18nT(s))}</Text>
             </View>
           ))}
         </View>
       ) : null}
       {info.tip ? <Text style={styles.tip}>{i18nT(info.tip)}</Text> : null}
+      {info.notes ? (
+        <View style={styles.notes} testID="mission-notes">
+          {info.notes.map((n, i) => <Text key={i} style={styles.note}>{i18nT(n)}</Text>)}
+        </View>
+      ) : null}
       {/* 전시 기대감 — 판마다 시작 전에 한 줄 */}
       <View style={styles.exhibitLine}>
         <Text style={styles.exhibitTxt}>{t('마음에 들면 내 작품이 전시될 수 있어요')}</Text>
@@ -187,6 +193,8 @@ const styles = StyleSheet.create({
   stepNoText: { color: colors.bg, fontSize: 13, fontWeight: '700' },
   stepText: { flex: 1, fontSize: 15, color: colors.ink, lineHeight: 22 },
   tip: { fontSize: 12, color: colors.muted, lineHeight: 18, marginBottom: 10 },
+  notes: { gap: 4, marginBottom: 12, paddingTop: 8, borderTopWidth: 1, borderTopColor: colors.borderSoft },
+  note: { fontSize: 12, color: colors.muted, lineHeight: 18 },
   exhibitLine: { alignSelf: 'center', borderWidth: 1, borderColor: colors.hwang, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 5, marginBottom: 12 },
   exhibitTxt: { fontSize: 12, fontWeight: '800', color: colors.ink },
   btns: { gap: 10, marginTop: 4 },

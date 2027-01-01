@@ -19,6 +19,7 @@ import HagikDaegeumGame from '../components/jinbeop/HagikDaegeumGame';
 import OhaengjinGame from '../components/jinbeop/OhaengjinGame';
 import EuljaSnakeGame from '../components/jinbeop/EuljaSnakeGame';
 import HyeongmyeongGame from '../components/jinbeop/HyeongmyeongGame';
+import PadStoryGame from '../components/jinbeop/PadStoryGame';
 import { colors } from '../theme';
 import ScreenHeader from '../ui/ScreenHeader';
 import MissionGate from '../ui/Mission';
@@ -55,6 +56,7 @@ const BURST_ICONS_BY_TAG = {
 // [놀이 방식 다양화] 진법마다 조작 방식이 전부 달라졌기 때문에, 미리보기 안내 문구도
 // 진법마다 실제로 뭘 해야 하는지 정확히 알려주도록 mechanic별로 따로 둔다.
 const MECHANIC_HINT = {
+  padStory: '장수를 몰고 군사를 모아, 네모로 막고 세모로 뚫어 보자 🛡️',
   flowSnake: '상쇠가 되어 마당을 돌며 치배를 하나씩 줄에 이어 보자 🐍',
   sequentialVault: '순서를 지켜 한 명씩 넘어가면 이 모양으로 말려들어요.',
   pieceMove: '한 사람을 짚고, 바꿀 자리를 짚어서 자리를 바꿔 보자 ♟️',
@@ -72,8 +74,8 @@ const MECHANIC_HINT = {
 // 다르다 — 아동반은 인원이 적고 모양이 단순한 진법(원진·을자진·일자진)만, 성인반은
 // 더 복잡한 모양(고사리꺾기·기와밟기·학익진·방진)까지 포함한 전체를 돈다.
 const ROUND_ORDER_BY_TIER = {
-  아동반: ['wonjin', 'eulja', 'iljajin'],
-  성인반: ['wonjin', 'eulja', 'ohaengjin', 'hyeongmyeong', 'hagikjin', 'bangjin', 'iljajin'], // 2026-12-30 고사리꺾기·기와밟기 → 오행진·형명
+  아동반: ['padstory1', 'wonjin', 'eulja', 'iljajin'],
+  성인반: ['padstory1', 'wonjin', 'eulja', 'ohaengjin', 'hyeongmyeong', 'hagikjin', 'bangjin', 'iljajin'], // 2026-12-30 고사리꺾기·기와밟기 → 오행진·형명
 };
 
 export default function JinbeopScreen({ navigation }) {
@@ -94,6 +96,11 @@ export default function JinbeopScreen({ navigation }) {
   const [picking, setPicking] = useState(false); // 2026-12-29: 처음부터 한 줄로 접어 둔다(첫 판 미션·시작 버튼이 바로 보이게) — 누르면 펼쳐 고른다
   // [진법이란?] 처음 들어온 사람도 알 수 있게, 기본으로 펼쳐서 보여준다.
   const [introOpen, setIntroOpen] = useState(false);
+
+  // 조이스틱 놀이는 놀이판과 버튼이 한눈에 보여야 한다 — 시작하면 맨 아래(버튼)까지 내려 준다.
+  const scrollRef = useRef(null);
+  const [mainH, setMainH] = useState(600);
+  const showControls = () => scrollRef.current && scrollRef.current.scrollToEnd({ animated: false });
 
   const autoAdvanceRef = useRef(false);
   const mountedRef = useRef(false);
@@ -217,11 +224,12 @@ export default function JinbeopScreen({ navigation }) {
       </View>
 
       <View style={styles.body}>
-        <View style={styles.main}>
+        <View style={styles.main} onLayout={(e) => setMainH(Math.floor(e.nativeEvent.layout.height))}>
           {/* [스크롤 안 되던 문제 수정] 전에는 main이 ScrollView 없이 flex:1 View라서,
               지도사 노트를 펼치거나 화면이 낮으면 아래쪽(완성! 버튼 등)이 잘린 채
               스크롤할 방법이 없었다 — 전체를 ScrollView로 감싼다. */}
           <ScrollView
+            ref={scrollRef}
             style={styles.mainScroll}
             contentContainerStyle={styles.mainScrollContent}
             showsVerticalScrollIndicator={false}
@@ -275,6 +283,13 @@ export default function JinbeopScreen({ navigation }) {
               />
             );
             switch (formation.mechanic) {
+              case 'padStory':
+                return (
+                  <View style={styles.specialArea} onLayout={showControls}>
+                    <PadStoryGame key={mechanicKey} maxH={mainH} onSuccess={completeSuccessSpecial} />
+                    {completionEffect}
+                  </View>
+                );
               case 'flowSnake':
                 return (
                   <View style={styles.specialArea}>
